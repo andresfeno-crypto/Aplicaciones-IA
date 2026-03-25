@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LingoMaster AI · Coach con voz</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    body {
+      background: linear-gradient(145deg, #f1f5f9 0%, #e4eaf2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .phone {
+      width: 380px;
+      height: 720px;
+      background-color: white;
+      border-radius: 42px;
+      box-shadow: 0 30px 50px -20px rgba(0,0,0,0.3), 0 0 0 10px #e0e7ff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .status-bar {
+      background: white;
+      padding: 12px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      border-bottom: 1px solid #f0f4fa;
+    }
+    .app-header {
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+    }
+    .logo-area h1 {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .logo-area span {
+      font-size: 12px;
+      color: #64748b;
+      display: block;
+      margin-top: 2px;
+    }
+    .header-icons {
+      display: flex;
+      gap: 16px;
+      color: #334155;
+    }
+    .header-icons i {
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 8px;
+      background: #f8fafc;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Tarjetas */
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      border: 1px solid #f0f2f5;
+    }
+    .card-title {
+      font-weight: 600;
+      font-size: 16px;
+      color: #0f172a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      background: #e0e7ff;
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 50px;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 14px 20px;
+      font-weight: 600;
+      font-size: 16px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 16px -4px rgba(37,99,235,0.3);
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: white;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-radius: 40px;
+      padding: 10px 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .coach-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border-radius: 60px;
+      padding: 8px 16px 8px 8px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .coach-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 48px;
+      background: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+    }
+    .chat-container {
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #f1f5f9;
+      border-radius: 24px;
+      margin-bottom: 12px;
+    }
+    .chat-bubble {
+      border-radius: 20px 20px 20px 5px;
+      padding: 12px;
+      margin: 8px 0;
+      max-width: 85%;
+      position: relative;
+      word-wrap: break-word;
+    }
+    .chat-bubble.user {
+      background: #2563eb;
+      color: white;
+      margin-left: auto;
+      border-radius: 20px 20px 5px 20px;
+    }
+    .chat-bubble.ai {
+      background: white;
+      border: 1px solid #e9eef3;
+    }
+    .translation {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .input-area input {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 40px;
+      padding: 12px 16px;
+      font-size: 14px;
+      outline: none;
+    }
+    .mic-icon {
+      background: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.2);
+      color: #2563eb;
+      font-size: 20px;
+      border: 2px solid #dbeafe;
+      cursor: pointer;
+    }
+    .topic-chip {
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-block;
+      margin: 0 4px 8px 0;
+      cursor: pointer;
+    }
+    .vocab-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .vocab-item:last-child { border-bottom: none; }
+    .level-indicator {
+      display: inline-block;
+      background: #e0e7ff;
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563eb;
+    }
+    .progress-graph {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+      align-items: flex-end;
+    }
+    .graph-bar {
+      flex: 1;
+      background: #2563eb;
+      border-radius: 12px 12px 4px 4px;
+      height: 0;
+      transition: height 0.3s;
+    }
+    .bottom-nav {
+      background: white;
+      border-top: 1px solid #eef2f6;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px 16px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #94a3b8;
+      font-size: 12px;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-item i { font-size: 22px; }
+    .nav-item.active { color: #2563eb; font-weight: 500; }
+    .toast-msg {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 40px;
+      font-size: 14px;
+      z-index: 1000;
+      display: none;
+    }
+    input, select {
+      border: 1px solid #e2e8f0;
+      border-radius: 30px;
+      padding: 10px 16px;
+      font-size: 14px;
+      width: 100%;
+      margin-top: 8px;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar"><span>9:41</span><div><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></div></div>
+    <div class="app-header">
+      <div class="logo-area"><h1>LingoMaster AI</h1><span>tu coach con voz</span></div>
+      <div class="header-icons"><i class="fas fa-bell" id="notificationBell"></i><i class="fas fa-user-circle" id="userIcon"></i></div>
+    </div>
+    <div class="screen-content" id="screenContent">
+      <!-- Pestañas -->
+      <div class="tab-pane active" id="homePane"></div>
+      <div class="tab-pane" id="tutorPane"></div>
+      <div class="tab-pane" id="vocabPane"></div>
+      <div class="tab-pane" id="profilePane"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active" data-tab="homePane"><i class="fas fa-home"></i><span>Inicio</span></div>
+      <div class="nav-item" data-tab="tutorPane"><i class="fas fa-comments"></i><span>Tutor</span></div>
+      <div class="nav-item" data-tab="vocabPane"><i class="fas fa-book-open"></i><span>Vocab</span></div>
+      <div class="nav-item" data-tab="profilePane"><i class="fas fa-user"></i><span>Perfil</span></div>
+    </div>
+  </div>
+  <div class="toast-msg" id="toast">✅ Guardado</div>
+
+  <script>
+    (function() {
+      // ========== MODELO DE DATOS ==========
+      const coaches = [
+        { id: 'james', name: 'James', accent: 'británico', avatar: '🇬🇧', color: '#2563eb', voiceURI: 'Google UK English' },
+        { id: 'emily', name: 'Emily', accent: 'americano', avatar: '🇺🇸', color: '#b91c1c', voiceURI: 'Google US English' },
+        { id: 'raj', name: 'Raj', accent: 'indio', avatar: '🇮🇳', color: '#b45309', voiceURI: 'Google हिन्दी' }
+      ];
+
+      const levelNames = { beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado' };
+
+      // Vocabulario extenso por niveles (más de 30 palabras en total)
+      const vocabularyDB = {
+        beginner: [
+          { word: 'hello', translation: 'hola', context: 'saludo', nextReview: 0, correct: 0 },
+          { word: 'goodbye', translation: 'adiós', context: 'despedida', nextReview: 0, correct: 0 },
+          { word: 'please', translation: 'por favor', context: 'cortesía', nextReview: 0, correct: 0 },
+          { word: 'thank you', translation: 'gracias', context: 'agradecimiento', nextReview: 0, correct: 0 },
+          { word: 'yes', translation: 'sí', context: 'afirmación', nextReview: 0, correct: 0 },
+          { word: 'no', translation: 'no', context: 'negación', nextReview: 0, correct: 0 },
+          { word: 'water', translation: 'agua', context: 'bebida', nextReview: 0, correct: 0 },
+          { word: 'food', translation: 'comida', context: 'alimentación', nextReview: 0, correct: 0 },
+          { word: 'house', translation: 'casa', context: 'hogar', nextReview: 0, correct: 0 },
+          { word: 'car', translation: 'coche', context: 'transporte', nextReview: 0, correct: 0 }
+        ],
+        intermediate: [
+          { word: 'deadline', translation: 'fecha límite', context: 'trabajo', nextReview: 2, correct: 1 },
+          { word: 'meeting', translation: 'reunión', context: 'trabajo', nextReview: 1, correct: 2 },
+          { word: 'appointment', translation: 'cita', context: 'agenda', nextReview: 0, correct: 1 },
+          { word: 'traffic', translation: 'tráfico', context: 'ciudad', nextReview: 0, correct: 0 },
+          { word: 'weather', translation: 'clima', context: 'conversación', nextReview: 0, correct: 0 },
+          { word: 'expensive', translation: 'caro', context: 'compras', nextReview: 0, correct: 0 },
+          { word: 'cheap', translation: 'barato', context: 'compras', nextReview: 0, correct: 0 },
+          { word: 'restaurant', translation: 'restaurante', context: 'comida', nextReview: 0, correct: 0 },
+          { word: 'hotel', translation: 'hotel', context: 'viajes', nextReview: 0, correct: 0 },
+          { word: 'airport', translation: 'aeropuerto', context: 'viajes', nextReview: 0, correct: 0 },
+          { word: 'luggage', translation: 'equipaje', context: 'viajes', nextReview: 0, correct: 0 }
+        ],
+        advanced: [
+          { word: 'nevertheless', translation: 'sin embargo', context: 'argumentación', nextReview: 0, correct: 0 },
+          { word: 'consequently', translation: 'en consecuencia', context: 'formal', nextReview: 0, correct: 0 },
+          { word: 'implement', translation: 'implementar', context: 'negocios', nextReview: 0, correct: 0 },
+          { word: 'paradigm', translation: 'paradigma', context: 'académico', nextReview: 0, correct: 0 },
+          { word: 'ubiquitous', translation: 'omnipresente', context: 'tecnología', nextReview: 0, correct: 0 },
+          { word: 'mitigate', translation: 'mitigar', context: 'riesgos', nextReview: 0, correct: 0 },
+          { word: 'anomaly', translation: 'anomalía', context: 'ciencia', nextReview: 0, correct: 0 },
+          { word: 'ephemeral', translation: 'efímero', context: 'literatura', nextReview: 0, correct: 0 },
+          { word: 'thus', translation: 'por lo tanto', context: 'formal', nextReview: 0, correct: 0 },
+          { word: 'hence', translation: 'de ahí', context: 'formal', nextReview: 0, correct: 0 }
+        ]
+      };
+
+      // Estado inicial del usuario
+      let user = {
+        name: 'Carlos',
+        level: 'intermediate',
+        fluency: 68,
+        minutes: 263,
+        wordsLearned: 24,
+        streak: 5,
+        badges: ['5 días seguidos'],
+        coachId: 'james',
+        vocabulary: JSON.parse(JSON.stringify(vocabularyDB)), // copia por niveles
+        weeklyActivity: [5, 8, 4, 7, 9, 6, 7],
+        conversations: [] // historial simple
+      };
+
+      // ========== FUNCIONES DE PERSISTENCIA ==========
+      function loadUser() {
+        const stored = localStorage.getItem('lingoMasterUser');
+        if (stored) {
+          try {
+            const saved = JSON.parse(stored);
+            // Conservar estructura de vocabulario si no está
+            if (!saved.vocabulary) saved.vocabulary = user.vocabulary;
+            Object.assign(user, saved);
+          } catch (e) {}
+        }
+      }
+      function saveUser() {
+        localStorage.setItem('lingoMasterUser', JSON.stringify(user));
+      }
+      loadUser();
+
+      // ========== SÍNTESIS DE VOZ ==========
+      function speak(text, callback) {
+        if (!window.speechSynthesis) {
+          showToast('Voz no soportada');
+          if (callback) callback();
+          return;
+        }
+        // Cancelar cualquier voz anterior
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        // Seleccionar voz según coach
+        const coach = coaches.find(c => c.id === user.coachId) || coaches[0];
+        // Esperar a que las voces estén cargadas
+        if (window.speechSynthesis.getVoices().length) {
+          setVoice();
+        } else {
+          window.speechSynthesis.onvoiceschanged = setVoice;
+        }
+        function setVoice() {
+          const voices = window.speechSynthesis.getVoices();
+          let selected = voices.find(v => v.name.includes(coach.voiceURI)) || 
+                          voices.find(v => v.lang.includes('en')) || null;
+          if (selected) utterance.voice = selected;
+          utterance.onend = () => { if (callback) callback(); };
+          window.speechSynthesis.speak(utterance);
+        }
+      }
+
+      // ========== RECONOCIMIENTO DE VOZ ==========
+      let recognition = null;
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+      }
+
+      function startListening(callback) {
+        if (!recognition) {
+          showToast('Reconocimiento de voz no soportado');
+          return;
+        }
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          callback(transcript);
+        };
+        recognition.onerror = (e) => {
+          showToast('Error de voz: ' + e.error);
+        };
+        recognition.start();
+        showToast('Escuchando...');
+      }
+
+      // ========== UTILIDADES ==========
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 2000);
+      }
+
+      // Traducción simple (solo para demostración)
+      function translate(text) {
+        // Simula traducción al español (no real)
+        return text + ' (en español)';
+      }
+
+      // Generar respuesta del coach según nivel y tema
+      function getCoachResponse(userMessage, topic = 'general') {
+        const msg = userMessage.toLowerCase();
+        // Simular respuestas basadas en palabras clave
+        if (msg.includes('hello') || msg.includes('hi')) {
+          return "Hello! How are you today?";
+        } else if (msg.includes('how are you')) {
+          return "I'm fine, thank you. And you?";
+        } else if (msg.includes('what is your name')) {
+          return "My name is " + (coaches.find(c => c.id === user.coachId)?.name || 'James');
+        } else if (msg.includes('goodbye') || msg.includes('bye')) {
+          return "Goodbye! Have a great day!";
+        } else if (topic === 'interview') {
+          return "Tell me about your strengths and weaknesses.";
+        } else if (topic === 'hotel') {
+          return "How many nights would you like to stay?";
+        } else if (topic === 'debate') {
+          return "What is your opinion on remote work?";
+        } else {
+          // Respuesta por defecto según nivel
+          if (user.level === 'beginner') {
+            return "That's interesting. Can you tell me more?";
+          } else if (user.level === 'intermediate') {
+            return "I see. Could you elaborate on that?";
+          } else {
+            return "That's a compelling point. Let's delve deeper.";
+          }
+        }
+      }
+
+      // ========== RENDERIZADO DE PESTAÑAS ==========
+      function renderHome() {
+        const home = document.getElementById('homePane');
+        const coach = coaches.find(c => c.id === user.coachId) || coaches[0];
+        const hours = Math.floor(user.minutes / 60);
+        const mins = user.minutes % 60;
+        home.innerHTML = `
+          <div class="card">
+            <div class="card-title"><i class="fas fa-chart-line"></i> Tu progreso</div>
+            <p>Fluidez: ${user.fluency}%</p>
+            <p>Minutos: ${hours}h ${mins}m</p>
+            <p>Palabras aprendidas: ${user.wordsLearned}</p>
+            <p>Racha: ${user.streak} días 🔥</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fas fa-robot"></i> Coach activo</div>
+            <div class="coach-card" id="changeCoachHome">
+              <div class="coach-avatar" style="background:${coach.color};">${coach.avatar}</div>
+              <div><h4>${coach.name}</h4><p>${coach.accent}</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Práctica rápida</div>
+            <button class="btn-primary" id="quickChatBtn"><i class="fas fa-comment-dots"></i> Conversar ahora</button>
+            <div style="margin-top:12px;">
+              <span class="topic-chip" data-topic="general">🗣️ General</span>
+              <span class="topic-chip" data-topic="interview">💼 Entrevista</span>
+              <span class="topic-chip" data-topic="hotel">🏨 Hotel</span>
+              <span class="topic-chip" data-topic="debate">🌍 Debate</span>
+            </div>
+          </div>
+        `;
+        document.getElementById('changeCoachHome')?.addEventListener('click', cycleCoach);
+        document.getElementById('quickChatBtn')?.addEventListener('click', () => {
+          activateTab('tutorPane');
+        });
+        document.querySelectorAll('.topic-chip').forEach(chip => {
+          chip.addEventListener('click', (e) => {
+            const topic = chip.getAttribute('data-topic');
+            activateTab('tutorPane');
+            // Esperar a que se renderice y enviar tema
+            setTimeout(() => setTopic(topic), 100);
+          });
+        });
+      }
+
+      function setTopic(topic) {
+        // Establece el tema en la conversación (se puede usar para cambiar la respuesta)
+        window.currentTopic = topic;
+        showToast(`Tema: ${topic}`);
+      }
+
+      function cycleCoach() {
+        const ids = coaches.map(c => c.id);
+        let idx = ids.indexOf(user.coachId);
+        user.coachId = ids[(idx + 1) % ids.length];
+        saveUser();
+        renderHome();
+        renderTutor(); // si está visible
+        showToast(`Coach cambiado a ${coaches.find(c=>c.id===user.coachId).name}`);
+      }
+
+      function renderTutor() {
+        const tutor = document.getElementById('tutorPane');
+        const coach = coaches.find(c => c.id === user.coachId) || coaches[0];
+        const levelName = levelNames[user.level];
+        tutor.innerHTML = `
+          <div class="card">
+            <div class="card-title"><i class="fas fa-comments"></i> Conversación con ${coach.name}</div>
+            <div class="chat-container" id="chatContainer">
+              <div class="chat-bubble ai">
+                ${coach.name}: Hello! I'm your coach. How can I help you today?
+                <div class="translation">${translate('Hello! I\'m your coach. How can I help you today?')}</div>
+              </div>
+            </div>
+            <div class="input-area">
+              <input type="text" id="messageInput" placeholder="Escribe tu mensaje...">
+              <div class="mic-icon" id="voiceBtn"><i class="fas fa-microphone"></i></div>
+            </div>
+            <button class="btn-secondary" id="sendBtn" style="width:100%; margin-top:8px;"><i class="fas fa-paper-plane"></i> Enviar</button>
+            <div style="margin-top:12px;">
+              <span class="topic-chip" data-topic="general">🗣️ General</span>
+              <span class="topic-chip" data-topic="interview">💼 Entrevista</span>
+              <span class="topic-chip" data-topic="hotel">🏨 Hotel</span>
+              <span class="topic-chip" data-topic="debate">🌍 Debate</span>
+            </div>
+          </div>
+        `;
+
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+
+        function addMessage(text, isUser = false) {
+          const bubble = document.createElement('div');
+          bubble.className = `chat-bubble ${isUser ? 'user' : 'ai'}`;
+          bubble.innerHTML = `${isUser ? 'Tú' : coach.name}: ${text}<div class="translation">${translate(text)}</div>`;
+          chatContainer.appendChild(bubble);
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function processUserMessage(userText) {
+          if (!userText.trim()) return;
+          addMessage(userText, true);
+          // Obtener respuesta del coach
+          const topic = window.currentTopic || 'general';
+          const response = getCoachResponse(userText, topic);
+          // Hablar la respuesta
+          speak(response, () => {
+            addMessage(response, false);
+          });
+          // Actualizar progreso
+          user.minutes += 1;
+          user.fluency = Math.min(100, user.fluency + 0.5);
+          saveUser();
+        }
+
+        sendBtn.addEventListener('click', () => {
+          processUserMessage(messageInput.value);
+          messageInput.value = '';
+        });
+
+        messageInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            processUserMessage(messageInput.value);
+            messageInput.value = '';
+          }
+        });
+
+        voiceBtn.addEventListener('click', () => {
+          startListening((transcript) => {
+            messageInput.value = transcript;
+            processUserMessage(transcript);
+          });
+        });
+
+        document.querySelectorAll('.topic-chip').forEach(chip => {
+          chip.addEventListener('click', (e) => {
+            window.currentTopic = chip.getAttribute('data-topic');
+            showToast(`Tema cambiado a ${window.currentTopic}`);
+          });
+        });
+      }
+
+      function renderVocab() {
+        const vocab = document.getElementById('vocabPane');
+        const levelVocab = user.vocabulary[user.level] || [];
+        let items = '';
+        levelVocab.forEach((item, idx) => {
+          items += `<div class="vocab-item">
+            <span><b>${item.word}</b> · ${item.translation} <span style="color:#64748b;">(${item.context})</span></span>
+            <span class="badge" data-level="${user.level}" data-idx="${idx}" style="cursor:pointer;">${item.nextReview === 0 ? 'repasar' : 'en '+item.nextReview+'h'}</span>
+          </div>`;
+        });
+        vocab.innerHTML = `
+          <div class="card">
+            <div class="card-title"><i class="fas fa-layer-group"></i> Vocabulario · ${levelNames[user.level]}</div>
+            ${items}
+          </div>
+          <button class="btn-primary" id="practiceVocabBtn">Practicar palabras</button>
+          <div class="card">
+            <div class="card-title">Progreso semanal</div>
+            <div class="progress-graph">
+              ${user.weeklyActivity.map((val,i) => `<div style="flex:1; text-align:center;"><div class="graph-bar" style="height:${val*7}px;"></div><span>${['L','M','X','J','V','S','D'][i]}</span></div>`).join('')}
+            </div>
+          </div>
+        `;
+        document.querySelectorAll('.badge[data-idx]').forEach(b => {
+          b.addEventListener('click', (e) => {
+            const level = b.getAttribute('data-level');
+            const idx = b.getAttribute('data-idx');
+            if (user.vocabulary[level] && user.vocabulary[level][idx]) {
+              user.vocabulary[level][idx].nextReview = 24;
+              user.vocabulary[level][idx].correct += 1;
+              user.wordsLearned = Object.values(user.vocabulary).flat().filter(w => w.correct > 2).length;
+              saveUser();
+              renderVocab();
+              showToast('Palabra repasada');
+            }
+          });
+        });
+        document.getElementById('practiceVocabBtn')?.addEventListener('click', () => {
+          showToast('Modo práctica activado (simulado)');
+        });
+      }
+
+      function renderProfile() {
+        const profile = document.getElementById('profilePane');
+        profile.innerHTML = `
+          <div class="card">
+            <div class="card-title"><i class="fas fa-user-circle"></i> Perfil</div>
+            <input type="text" id="profileName" value="${user.name}" placeholder="Nombre">
+            <select id="profileLevel">
+              <option value="beginner" ${user.level==='beginner'?'selected':''}>Principiante</option>
+              <option value="intermediate" ${user.level==='intermediate'?'selected':''}>Intermedio</option>
+              <option value="advanced" ${user.level==='advanced'?'selected':''}>Avanzado</option>
+            </select>
+            <button class="btn-secondary" id="saveProfileBtn" style="margin-top:12px;"><i class="fas fa-save"></i> Guardar</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Estadísticas</div>
+            <p>Minutos totales: ${Math.floor(user.minutes/60)}h ${user.minutes%60}m</p>
+            <p>Palabras aprendidas: ${user.wordsLearned}</p>
+            <p>Racha: ${user.streak} días</p>
+            <p>Logros: ${user.badges.join(', ')}</p>
+          </div>
+          <div class="card">
+            <button class="btn-secondary" id="resetBtn"><i class="fas fa-undo-alt"></i> Reiniciar progreso</button>
+          </div>
+        `;
+        document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
+          user.name = document.getElementById('profileName').value;
+          user.level = document.getElementById('profileLevel').value;
+          saveUser();
+          showToast('Perfil actualizado');
+          renderHome();
+        });
+        document.getElementById('resetBtn')?.addEventListener('click', () => {
+          if (confirm('¿Borrar todo el progreso?')) {
+            localStorage.removeItem('lingoMasterUser');
+            location.reload();
+          }
+        });
+      }
+
+      // ========== NAVEGACIÓN ==========
+      const navItems = document.querySelectorAll('.nav-item');
+      function activateTab(tabId) {
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        navItems.forEach(n => n.classList.remove('active'));
+        document.querySelector(`.nav-item[data-tab="${tabId}"]`).classList.add('active');
+        if (tabId === 'homePane') renderHome();
+        else if (tabId === 'tutorPane') renderTutor();
+        else if (tabId === 'vocabPane') renderVocab();
+        else if (tabId === 'profilePane') renderProfile();
+      }
+
+      navItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          activateTab(item.getAttribute('data-tab'));
+        });
+      });
+
+      activateTab('homePane');
+
+      document.getElementById('notificationBell')?.addEventListener('click', () => showToast('🔔 No hay notificaciones'));
+      document.getElementById('userIcon')?.addEventListener('click', () => activateTab('profilePane'));
+
+      // Precarga de voces
+      window.speechSynthesis?.getVoices();
+    })();
+  </script>
+</body>
+</html>

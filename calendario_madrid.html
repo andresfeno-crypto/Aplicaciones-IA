@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Escolar Madrid - Actividades Extraescolares</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --primary-light: #6d8cc0;
+            --primary-dark: #3a5984;
+            --secondary: #ff7e5f;
+            --secondary-light: #ff9e8a;
+            --accent: #6b5b95;
+            --light: #f8f9fa;
+            --light-gray: #e9ecef;
+            --medium-gray: #adb5bd;
+            --dark-gray: #495057;
+            --dark: #212529;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --holiday-red: #e63946;
+            --selected-yellow: #ffd166;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --calendar-bg: #2d3748;
+            --calendar-day-bg: #374151;
+            --calendar-header-bg: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header con Sonic y Mario */
+        .header {
+            background: linear-gradient(135deg, rgba(74, 111, 165, 0.9) 0%, rgba(58, 89, 132, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1.8rem 0;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            z-index: 10;
+            border-bottom: 3px solid var(--secondary);
+        }
+
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M20,20 Q40,5 60,20 T100,20" stroke="white" stroke-width="2" fill="none" opacity="0.1"/><path d="M0,40 Q30,25 70,40 T100,40" stroke="white" stroke-width="2" fill="none" opacity="0.1"/><circle cx="20" cy="70" r="8" fill="white" opacity="0.1"/><circle cx="80" cy="80" r="12" fill="white" opacity="0.1"/><circle cx="50" cy="30" r="6" fill="white" opacity="0.1"/></svg>');
+            background-repeat: repeat;
+            background-size: 150px;
+            z-index: -1;
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--primary));
+            z-index: 1;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            color: var(--secondary);
+            filter: drop-shadow(0 0 5px rgba(255, 126, 95, 0.5));
+            animation: pulse 2s infinite;
+            position: relative;
+        }
+
+        .sonic-icon {
+            color: #1e6ee6;
+            margin-right: -10px;
+        }
+
+        .mario-icon {
+            color: #e63946;
+            margin-left: -10px;
+        }
+
+        .logo-text {
+            text-align: left;
+        }
+
+        .logo-text h1 {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            line-height: 1.2;
+            background: linear-gradient(to right, #fff, #ffd8b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-text span {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 126, 95, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 126, 95, 0.4);
+        }
+
+        .btn-outline {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Botones mejorados específicos */
+        .btn-clear {
+            background: rgba(108, 117, 125, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-clear:hover {
+            background: rgba(108, 117, 125, 0.3);
+            border-color: rgba(108, 117, 125, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-add-child {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-add-child:hover {
+            background: linear-gradient(135deg, #66bb6a 0%, #81c784 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 350px;
+            background: rgba(45, 55, 72, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        .section-title {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            color: white;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 126, 95, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 2px;
+            background: var(--secondary);
+        }
+
+        .section-title i {
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        /* Children List */
+        .children-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 100px;
+        }
+
+        .child-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            background: rgba(55, 65, 81, 0.7);
+            border-radius: 12px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid transparent;
+            animation: fadeIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .child-item:nth-child(1) { animation-delay: 0.1s; }
+        .child-item:nth-child(2) { animation-delay: 0.2s; }
+        .child-item:nth-child(3) { animation-delay: 0.3s; }
+        .child-item:nth-child(4) { animation-delay: 0.4s; }
+
+        .child-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            background: rgba(74, 111, 165, 0.2);
+            border-color: rgba(255, 126, 95, 0.3);
+        }
+
+        .child-item.active {
+            border-color: var(--secondary);
+            background: rgba(74, 111, 165, 0.3);
+            box-shadow: 0 5px 15px rgba(74, 111, 165, 0.3);
+        }
+
+        .child-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .child-item:hover .child-avatar {
+            transform: scale(1.1);
+        }
+
+        .child-info {
+            flex: 1;
+        }
+
+        .child-info h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .child-info p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .child-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .child-item:hover .child-actions {
+            opacity: 1;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .icon-btn.delete:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        /* Empty state for children */
+        .empty-children-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .empty-children-state i {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: rgba(255, 255, 255, 0.2);
+            display: block;
+        }
+
+        .empty-children-state h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .empty-children-state p {
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(255, 126, 95, 0.2);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        /* Calendar */
+        .calendar-container {
+            flex: 1;
+            background: var(--calendar-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .calendar-title {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: white;
+            text-align: center;
+            flex: 1;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .calendar-day-header {
+            background: var(--calendar-header-bg);
+            color: white;
+            text-align: center;
+            padding: 18px 5px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(255, 126, 95, 0.3);
+        }
+
+        .calendar-day {
+            background: var(--calendar-day-bg);
+            min-height: 130px;
+            padding: 12px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .calendar-day:hover {
+            background: rgba(74, 111, 165, 0.2);
+            transform: scale(1.02);
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .calendar-day.other-month {
+            background: rgba(31, 41, 55, 0.5);
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .calendar-day.today {
+            background: rgba(255, 126, 95, 0.15);
+            border: 2px solid rgba(255, 126, 95, 0.5);
+        }
+
+        /* DÍAS SELECCIONADOS EN AMARILLO */
+        .calendar-day.selected-day {
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.3), rgba(255, 209, 102, 0.2));
+            border: 2px solid var(--selected-yellow);
+            box-shadow: 0 0 15px rgba(255, 209, 102, 0.4);
+        }
+
+        .calendar-day.selected-day .day-number {
+            color: var(--selected-yellow);
+            font-weight: 800;
+            text-shadow: 0 0 5px rgba(255, 209, 102, 0.5);
+        }
+
+        .calendar-day.selected-day::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            color: var(--selected-yellow);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* DÍAS FESTIVOS EN ROJO */
+        .calendar-day.holiday {
+            background: linear-gradient(135deg, rgba(230, 57, 70, 0.25), rgba(194, 24, 91, 0.2));
+            border-left: 4px solid var(--holiday-red);
+            position: relative;
+        }
+
+        .calendar-day.holiday::before {
+            content: '🎉';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.8rem;
+            text-shadow: 0 0 3px rgba(0,0,0,0.5);
+        }
+
+        .calendar-day.holiday .day-number {
+            color: #ff6b6b;
+            font-weight: 800;
+        }
+
+        .calendar-day.today .day-number {
+            color: var(--secondary);
+            font-weight: 800;
+        }
+
+        .day-number {
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .day-events {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 80px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .day-events::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .day-events::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .event-item {
+            font-size: 0.8rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 3px solid;
+            font-weight: 500;
+        }
+
+        .event-item:hover {
+            transform: translateX(5px);
+            opacity: 0.9;
+        }
+
+        /* Festivos en el calendario */
+        .holiday-event {
+            background: linear-gradient(135deg, rgba(230, 57, 70, 0.9), rgba(194, 24, 91, 0.9));
+            border-left-color: var(--holiday-red);
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            margin-top: 3px;
+        }
+
+        /* Activity Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #2d3748 0%, #1f2937 100%);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: translateY(30px) scale(0.9);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-header {
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(74, 111, 165, 0.9) 0%, rgba(58, 89, 132, 0.9) 100%);
+            color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .modal-header h3 {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            flex: 1;
+            text-align: center;
+            background: linear-gradient(to right, #fff, #ffd8b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .activity-image-container {
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 220px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.5);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .activity-image-container:hover {
+            border-color: rgba(255, 126, 95, 0.3);
+        }
+
+        .activity-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-placeholder {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .image-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+            color: var(--primary-light);
+            opacity: 0.5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .calendar-day {
+                min-height: 110px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                font-size: 0.9rem;
+            }
+            
+            .calendar-day {
+                min-height: 90px;
+                padding: 8px;
+            }
+            
+            .day-number {
+                font-size: 1rem;
+                margin-bottom: 5px;
+            }
+            
+            .event-item {
+                font-size: 0.7rem;
+                padding: 4px 6px;
+            }
+            
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+            
+            .calendar-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+            }
+            
+            .calendar-day-header {
+                padding: 12px 2px;
+                font-size: 0.8rem;
+            }
+            
+            .calendar-day {
+                min-height: 80px;
+            }
+            
+            .day-number {
+                font-size: 0.9rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .event-item {
+                display: none;
+            }
+            
+            .event-item.important {
+                display: block;
+                font-size: 0.6rem;
+                padding: 3px 5px;
+            }
+            
+            .child-item {
+                padding: 12px;
+            }
+            
+            .child-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state i {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .bounce {
+            animation: bounce 1s;
+        }
+
+        /* Activity colors */
+        .activity-sports {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(56, 142, 60, 0.9));
+            border-left-color: #4caf50;
+        }
+        
+        .activity-arts {
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.9), rgba(123, 31, 162, 0.9));
+            border-left-color: #9c27b0;
+        }
+        
+        .activity-academic {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.9), rgba(21, 101, 192, 0.9));
+            border-left-color: #2196f3;
+        }
+        
+        .activity-language {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.9), rgba(245, 124, 0, 0.9));
+            border-left-color: #ff9800;
+        }
+        
+        .activity-music {
+            background: linear-gradient(135deg, rgba(233, 30, 99, 0.9), rgba(194, 24, 91, 0.9));
+            border-left-color: #e91e63;
+        }
+        
+        /* Day activities section */
+        .day-activities-title {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            color: white;
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 126, 95, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .day-activities-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 2px;
+            background: var(--secondary);
+        }
+        
+        /* Month transition animation */
+        .month-transition {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Floating elements */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* Hover effects for calendar days */
+        .calendar-day::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 126, 95, 0.1), rgba(74, 111, 165, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+        
+        .calendar-day:hover::before {
+            opacity: 1;
+        }
+        
+        /* Glow effect for today */
+        .calendar-day.today::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, rgba(255, 126, 95, 0.3), rgba(255, 126, 95, 0.1), rgba(255, 126, 95, 0.3));
+            z-index: -1;
+            border-radius: inherit;
+            animation: glow 2s infinite;
+        }
+        
+        @keyframes glow {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* Character decorations */
+        .character-decoration {
+            position: absolute;
+            z-index: 0;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .sonic-decoration {
+            bottom: 10px;
+            right: 10px;
+            font-size: 4rem;
+            color: #1e6ee6;
+        }
+
+        .mario-decoration {
+            top: 10px;
+            left: 10px;
+            font-size: 4rem;
+            color: #e63946;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header con Sonic y Mario -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bolt sonic-icon"></i>
+                        <i class="fas fa-calendar-alt"></i>
+                        <i class="fas fa-mushroom mario-icon"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>CALENDARIO ESCOLAR MADRID</h1>
+                        <span>Actividades Extraescolares con Sonic y Mario</span>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button class="btn btn-outline" id="exportBtn">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                    <button class="btn btn-primary" id="addActivityBtn">
+                        <i class="fas fa-plus"></i> Nueva Actividad
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Character decorations -->
+                <div class="character-decoration sonic-decoration">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="character-decoration mario-decoration">
+                    <i class="fas fa-mushroom"></i>
+                </div>
+
+                <!-- Children Section -->
+                <section class="children-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-child"></i> NIÑOS/AS
+                    </h3>
+                    <div class="children-list" id="childrenList">
+                        <!-- Children will be added dynamically -->
+                        <div class="empty-children-state">
+                            <i class="fas fa-user-plus"></i>
+                            <h4>No hay niños añadidos</h4>
+                            <p>Añade niños o niñas para empezar a gestionar sus actividades extraescolares.</p>
+                            <p>Completa el formulario de abajo para agregar uno.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Add Child Form - Texto actualizado -->
+                    <div class="add-child-form">
+                        <h4 class="section-title">
+                            <i class="fas fa-user-plus"></i> AÑADIR NIÑO/A
+                        </h4>
+                        <form id="childForm">
+                            <div class="form-group">
+                                <label for="childName"><i class="fas fa-user"></i> Nombre completo</label>
+                                <input type="text" id="childName" class="form-control" placeholder="Ej: María López García" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="childAge"><i class="fas fa-birthday-cake"></i> Edad</label>
+                                <input type="number" id="childAge" class="form-control" placeholder="Ej: 8" min="3" max="18" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="childSchool"><i class="fas fa-school"></i> Colegio</label>
+                                <input type="text" id="childSchool" class="form-control" placeholder="Ej: CEIP San Isidro" required>
+                            </div>
+                            <div class="form-actions">
+                                <!-- Botones mejorados -->
+                                <button type="submit" class="btn btn-add-child">
+                                    <i class="fas fa-plus"></i> Añadir niño/a
+                                </button>
+                                <button type="reset" class="btn btn-clear">
+                                    <i class="fas fa-broom"></i> Limpiar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Calendar -->
+            <section class="calendar-container">
+                <div class="calendar-header">
+                    <div class="calendar-nav">
+                        <button class="icon-btn" id="prevMonth">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                    </div>
+                    
+                    <h2 class="calendar-title" id="currentMonth">SEPTIEMBRE 2023</h2>
+                    
+                    <div class="calendar-nav">
+                        <button class="icon-btn" id="nextMonth">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar headers -->
+                    <div class="calendar-day-header">LUN</div>
+                    <div class="calendar-day-header">MAR</div>
+                    <div class="calendar-day-header">MIÉ</div>
+                    <div class="calendar-day-header">JUE</div>
+                    <div class="calendar-day-header">VIE</div>
+                    <div class="calendar-day-header">SÁB</div>
+                    <div class="calendar-day-header">DOM</div>
+                    
+                    <!-- Calendar days will be generated dynamically -->
+                </div>
+                
+                <!-- Activities for selected day -->
+                <div id="dayActivities" style="margin-top: 40px; display: none;">
+                    <h3 class="day-activities-title">
+                        <i class="fas fa-list-ul"></i> ACTIVIDADES PARA <span id="selectedDate"></span>
+                    </h3>
+                    <div id="activitiesList" class="children-list">
+                        <!-- Activities will be shown here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Activity Modal -->
+    <div class="modal-overlay" id="activityModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">NUEVA ACTIVIDAD EXTRAESCOLAR</h3>
+                <button class="close-modal" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="activity-image-container" id="activityImageContainer">
+                    <div class="image-placeholder">
+                        <i class="fas fa-image"></i>
+                        <p>Imagen de la actividad</p>
+                    </div>
+                </div>
+                
+                <form id="activityForm">
+                    <div class="form-group">
+                        <label for="activityChild">Niño/Niña</label>
+                        <select id="activityChild" class="form-control" required>
+                            <option value="">Primero añade un niño/a</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activityTitle">Título de la actividad</label>
+                        <input type="text" id="activityTitle" class="form-control" placeholder="Ej: Clase de piano" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activityType">Tipo de actividad</label>
+                        <select id="activityType" class="form-control" required>
+                            <option value="">Seleccionar tipo</option>
+                            <option value="sports">Deportes</option>
+                            <option value="arts">Artes</option>
+                            <option value="academic">Académica</option>
+                            <option value="language">Idiomas</option>
+                            <option value="music">Música</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activityDate">Fecha</label>
+                        <input type="date" id="activityDate" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activityTime">Hora</label>
+                        <input type="time" id="activityTime" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activityDuration">Duración (minutos)</label>
+                        <input type="number" id="activityDuration" class="form-control" placeholder="Ej: 60" min="15" max="240" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activityLocation">Lugar</label>
+                        <input type="text" id="activityLocation" class="form-control" placeholder="Ej: Polideportivo Municipal" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activityDescription">Descripción</label>
+                        <textarea id="activityDescription" class="form-control" rows="4" placeholder="Detalles de la actividad..."></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="saveActivityBtn">
+                            <i class="fas fa-save"></i> Guardar Actividad
+                        </button>
+                        <button type="button" class="btn btn-clear" id="cancelActivityBtn">
+                            Cancelar
+                        </button>
+                        <button type="button" class="btn btn-outline" style="color: var(--danger); border-color: var(--danger); display: none;" id="deleteActivityBtn">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application state - SIN NIÑOS DE EJEMPLO
+        const state = {
+            currentDate: new Date(),
+            currentChildId: null,
+            children: [], // Array vacío - sin niños de ejemplo
+            activities: [], // Array vacío - sin actividades de ejemplo
+            editingActivityId: null,
+            selectedDateForActivity: null, // Para resaltar en amarillo
+            // FESTIVOS COMPLETOS DE ESPAÑA Y COMUNIDAD DE MADRID 2023-2024
+            holidays: {
+                // 2023
+                '2023-01-01': 'Año Nuevo',
+                '2023-01-06': 'Reyes Magos',
+                '2023-04-06': 'Jueves Santo',
+                '2023-04-07': 'Viernes Santo',
+                '2023-05-01': 'Día del Trabajador',
+                '2023-05-02': 'Fiesta de la Comunidad de Madrid',
+                '2023-05-15': 'San Isidro (Madrid)',
+                '2023-08-15': 'Asunción de la Virgen',
+                '2023-10-12': 'Fiesta Nacional de España',
+                '2023-11-01': 'Todos los Santos',
+                '2023-11-09': 'Virgen de la Almudena (Madrid)',
+                '2023-12-06': 'Día de la Constitución',
+                '2023-12-08': 'Inmaculada Concepción',
+                '2023-12-25': 'Navidad',
+                
+                // 2024
+                '2024-01-01': 'Año Nuevo',
+                '2024-01-06': 'Reyes Magos',
+                '2024-03-28': 'Jueves Santo',
+                '2024-03-29': 'Viernes Santo',
+                '2024-05-01': 'Día del Trabajador',
+                '2024-05-02': 'Fiesta de la Comunidad de Madrid',
+                '2024-05-15': 'San Isidro (Madrid)',
+                '2024-08-15': 'Asunción de la Virgen',
+                '2024-10-12': 'Fiesta Nacional de España',
+                '2024-11-01': 'Todos los Santos',
+                '2024-11-09': 'Virgen de la Almudena (Madrid)',
+                '2024-12-06': 'Día de la Constitución',
+                '2024-12-08': 'Inmaculada Concepción',
+                '2024-12-25': 'Navidad',
+                
+                // Festivos escolares comunes
+                '2023-09-08': 'Día de Asturias',
+                '2023-09-11': 'Diada de Cataluña',
+                '2023-09-15': 'Día de Cantabria',
+                '2023-10-09': 'Día de la Comunidad Valenciana',
+                '2024-02-28': 'Día de Andalucía',
+                '2024-03-01': 'Día de las Illes Balears',
+                '2024-04-23': 'Día de Aragón',
+                '2024-04-23': 'Día de Castilla y León',
+                '2024-05-17': 'Día de las Letras Gallegas',
+                '2024-05-30': 'Día de Canarias',
+                '2024-06-09': 'Día de la Región de Murcia',
+                '2024-06-09': 'Día de La Rioja',
+                '2024-07-25': 'Santiago Apóstol',
+                '2024-09-02': 'Día de Extremadura',
+                '2024-09-08': 'Día de Asturias',
+                '2024-09-11': 'Diada de Cataluña',
+                '2024-09-15': 'Día de Cantabria',
+                '2024-10-09': 'Día de la Comunidad Valenciana',
+                
+                // Vacaciones escolares (inicio/fin)
+                '2023-12-22': 'Inicio Vacaciones Navidad',
+                '2024-01-07': 'Fin Vacaciones Navidad',
+                '2024-03-23': 'Inicio Vacaciones Semana Santa',
+                '2024-04-01': 'Fin Vacaciones Semana Santa',
+                '2024-06-21': 'Fin Curso Escolar',
+                '2024-09-09': 'Inicio Curso Escolar 2024-2025'
+            }
+        };
+
+        // DOM Elements
+        const elements = {
+            calendarGrid: document.getElementById('calendarGrid'),
+            currentMonth: document.getElementById('currentMonth'),
+            prevMonth: document.getElementById('prevMonth'),
+            nextMonth: document.getElementById('nextMonth'),
+            todayBtn: document.getElementById('todayBtn'),
+            childrenList: document.getElementById('childrenList'),
+            childForm: document.getElementById('childForm'),
+            activityModal: document.getElementById('activityModal'),
+            activityForm: document.getElementById('activityForm'),
+            closeModal: document.getElementById('closeModal'),
+            addActivityBtn: document.getElementById('addActivityBtn'),
+            activityChild: document.getElementById('activityChild'),
+            activityImageContainer: document.getElementById('activityImageContainer'),
+            saveActivityBtn: document.getElementById('saveActivityBtn'),
+            cancelActivityBtn: document.getElementById('cancelActivityBtn'),
+            deleteActivityBtn: document.getElementById('deleteActivityBtn'),
+            modalTitle: document.getElementById('modalTitle'),
+            dayActivities: document.getElementById('dayActivities'),
+            selectedDate: document.getElementById('selectedDate'),
+            activitiesList: document.getElementById('activitiesList'),
+            exportBtn: document.getElementById('exportBtn')
+        };
+
+        // Initialize the app
+        function initApp() {
+            renderCalendar();
+            renderChildrenList();
+            setupEventListeners();
+            
+            // Set today's date in activity form
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('activityDate').value = today;
+            
+            // Cargar festivos en el selector de fechas
+            updateDateInputWithHolidays();
+            
+            // Load children into activity form
+            updateActivityChildOptions();
+            
+            // Add animation to calendar
+            elements.calendarGrid.classList.add('month-transition');
+            
+            // Deshabilitar el botón de agregar actividad si no hay niños
+            updateAddActivityButtonState();
+        }
+
+        // Actualizar el input de fecha con información de festivos
+        function updateDateInputWithHolidays() {
+            const dateInput = document.getElementById('activityDate');
+            if (dateInput) {
+                // Actualizar el valor mínimo (hoy)
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.min = today;
+                
+                // Añadir evento para detectar cambios en la fecha
+                dateInput.addEventListener('change', function() {
+                    state.selectedDateForActivity = this.value;
+                    renderCalendar(); // Volver a renderizar para mostrar el día seleccionado en amarillo
+                });
+            }
+        }
+
+        // Render calendar with animations, holidays and selected day
+        function renderCalendar() {
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth();
+            
+            // Update month title with animation
+            const monthNames = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", 
+                              "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+            
+            // Animate month change
+            elements.currentMonth.style.opacity = '0';
+            elements.currentMonth.style.transform = 'translateY(-10px)';
+            
+            setTimeout(() => {
+                elements.currentMonth.textContent = `${monthNames[month]} ${year}`;
+                elements.currentMonth.style.opacity = '1';
+                elements.currentMonth.style.transform = 'translateY(0)';
+                elements.currentMonth.style.transition = 'all 0.3s ease';
+            }, 150);
+            
+            // Clear existing calendar days (keeping headers)
+            while (elements.calendarGrid.children.length > 7) {
+                elements.calendarGrid.removeChild(elements.calendarGrid.lastChild);
+            }
+            
+            // Get first day of month and total days
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const totalDays = lastDay.getDate();
+            const firstDayIndex = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // Monday as first day
+            
+            // Add empty cells for days before the first day of the month
+            const prevMonthLastDay = new Date(year, month, 0).getDate();
+            for (let i = 0; i < firstDayIndex; i++) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day other-month';
+                day.innerHTML = `<div class="day-number">${prevMonthLastDay - firstDayIndex + i + 1}</div>`;
+                day.style.animationDelay = `${i * 0.02}s`;
+                elements.calendarGrid.appendChild(day);
+            }
+            
+            // Get today's date for comparison
+            const today = new Date();
+            const isToday = (day) => {
+                return day === today.getDate() && 
+                       month === today.getMonth() && 
+                       year === today.getFullYear();
+            };
+            
+            // Check if date is a holiday
+            const isHoliday = (dateStr) => {
+                return state.holidays.hasOwnProperty(dateStr);
+            };
+            
+            // Check if date is selected for activity
+            const isSelectedForActivity = (dateStr) => {
+                return state.selectedDateForActivity === dateStr;
+            };
+            
+            // Add days of current month with staggered animation
+            for (let day = 1; day <= totalDays; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day fade-in';
+                
+                // Format date for holiday checking
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                // Add classes based on day properties
+                if (isToday(day)) {
+                    dayElement.classList.add('today');
+                }
+                
+                if (isHoliday(dateStr)) {
+                    dayElement.classList.add('holiday');
+                }
+                
+                if (isSelectedForActivity(dateStr)) {
+                    dayElement.classList.add('selected-day');
+                }
+                
+                // Set animation delay for staggered effect
+                dayElement.style.animationDelay = `${(firstDayIndex + day - 1) * 0.02}s`;
+                
+                // Get activities for this day
+                const dayActivities = state.activities.filter(activity => activity.date === dateStr);
+                
+                // Create day number
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.innerHTML = `
+                    <span>${day}</span>
+                    <span>${dayActivities.length > 0 ? `<i class="fas fa-circle" style="font-size: 8px; color: var(--secondary);"></i>` : ''}</span>
+                `;
+                
+                // Create events container
+                const eventsContainer = document.createElement('div');
+                eventsContainer.className = 'day-events';
+                
+                // Add holiday event if applicable
+                if (isHoliday(dateStr)) {
+                    const holidayEvent = document.createElement('div');
+                    holidayEvent.className = 'event-item holiday-event';
+                    holidayEvent.textContent = state.holidays[dateStr];
+                    holidayEvent.title = `🎉 Festivo: ${state.holidays[dateStr]}`;
+                    eventsContainer.appendChild(holidayEvent);
+                }
+                
+                // Add up to 2 activities to the day cell (after holiday)
+                dayActivities.slice(0, 2).forEach((activity, index) => {
+                    const child = state.children.find(c => c.id === activity.childId);
+                    if (child) {
+                        const eventElement = document.createElement('div');
+                        eventElement.className = `event-item activity-${activity.type}`;
+                        eventElement.textContent = `${activity.title}`;
+                        eventElement.title = `${activity.title} - ${child.name}`;
+                        eventElement.dataset.activityId = activity.id;
+                        eventElement.style.animationDelay = `${index * 0.1}s`;
+                        eventElement.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            openEditActivityModal(activity.id);
+                        });
+                        eventsContainer.appendChild(eventElement);
+                    }
+                });
+                
+                // If there are more than 2 activities, add indicator
+                if (dayActivities.length > 2) {
+                    const moreEvents = document.createElement('div');
+                    moreEvents.className = 'event-item';
+                    moreEvents.textContent = `+${dayActivities.length - 2} más`;
+                    moreEvents.style.background = 'rgba(255, 255, 255, 0.1)';
+                    moreEvents.style.borderLeftColor = 'rgba(255, 255, 255, 0.3)';
+                    eventsContainer.appendChild(moreEvents);
+                }
+                
+                dayElement.appendChild(dayNumber);
+                dayElement.appendChild(eventsContainer);
+                
+                // Add click event to show day activities
+                dayElement.addEventListener('click', () => {
+                    // Add bounce effect
+                    dayElement.classList.add('bounce');
+                    setTimeout(() => {
+                        dayElement.classList.remove('bounce');
+                    }, 1000);
+                    
+                    showDayActivities(dateStr, day, month, year);
+                });
+                
+                elements.calendarGrid.appendChild(dayElement);
+            }
+            
+            // Add empty cells for days after the last day of the month
+            const totalCells = 42; // 6 rows * 7 days
+            const remainingCells = totalCells - (firstDayIndex + totalDays);
+            for (let i = 1; i <= remainingCells; i++) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day other-month';
+                day.innerHTML = `<div class="day-number">${i}</div>`;
+                day.style.animationDelay = `${(firstDayIndex + totalDays + i - 1) * 0.02}s`;
+                elements.calendarGrid.appendChild(day);
+            }
+            
+            // Trigger reflow for animation
+            void elements.calendarGrid.offsetWidth;
+            elements.calendarGrid.classList.remove('month-transition');
+            void elements.calendarGrid.offsetWidth;
+            elements.calendarGrid.classList.add('month-transition');
+        }
+
+        // Render children list with animations
+        function renderChildrenList() {
+            elements.childrenList.innerHTML = '';
+            
+            if (state.children.length === 0) {
+                elements.childrenList.innerHTML = `
+                    <div class="empty-children-state">
+                        <i class="fas fa-user-plus"></i>
+                        <h4>No hay niños añadidos</h4>
+                        <p>Añade niños o niñas para empezar a gestionar sus actividades extraescolares.</p>
+                        <p>Completa el formulario de abajo para agregar uno.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            state.children.forEach((child, index) => {
+                const childElement = document.createElement('div');
+                childElement.className = `child-item ${child.id === state.currentChildId ? 'active' : ''}`;
+                childElement.dataset.childId = child.id;
+                
+                // Count activities for this child
+                const childActivities = state.activities.filter(a => a.childId === child.id);
+                
+                childElement.innerHTML = `
+                    <div class="child-avatar" style="background-color: ${child.avatarColor};">
+                        ${child.name.charAt(0)}
+                    </div>
+                    <div class="child-info">
+                        <h4>${child.name}</h4>
+                        <p>${child.age} años • ${child.school}</p>
+                        <small>${childActivities.length} actividad${childActivities.length !== 1 ? 'es' : ''}</small>
+                    </div>
+                    <div class="child-actions">
+                        <button class="icon-btn delete" data-action="delete" data-child-id="${child.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Add click event to select child
+                childElement.addEventListener('click', (e) => {
+                    if (!e.target.closest('.child-actions')) {
+                        state.currentChildId = child.id;
+                        updateActiveChild();
+                        
+                        // Add visual feedback
+                        childElement.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            childElement.style.transform = '';
+                        }, 200);
+                    }
+                });
+                
+                elements.childrenList.appendChild(childElement);
+            });
+            
+            // Add event listeners for delete buttons
+            document.querySelectorAll('.child-actions .delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const childId = parseInt(btn.dataset.childId);
+                    deleteChild(childId);
+                });
+            });
+            
+            // Update button text
+            const submitButton = document.querySelector('#childForm button[type="submit"]');
+            if (submitButton) {
+                submitButton.innerHTML = '<i class="fas fa-plus"></i> Añadir niño/a';
+            }
+        }
+
+        // Update active child in UI
+        function updateActiveChild() {
+            document.querySelectorAll('.child-item').forEach(item => {
+                const childId = parseInt(item.dataset.childId);
+                if (childId === state.currentChildId) {
+                    item.classList.add('active');
+                    // Add animation for active state
+                    item.style.transform = 'scale(1.02)';
+                    setTimeout(() => {
+                        item.style.transform = '';
+                    }, 300);
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // Update activity child options
+            updateActivityChildOptions();
+            // Update add activity button state
+            updateAddActivityButtonState();
+        }
+
+        // Update activity child options in form
+        function updateActivityChildOptions() {
+            elements.activityChild.innerHTML = '';
+            
+            if (state.children.length === 0) {
+                const option = document.createElement('option');
+                option.value = "";
+                option.textContent = "Primero añade un niño/a";
+                option.disabled = true;
+                option.selected = true;
+                elements.activityChild.appendChild(option);
+                return;
+            }
+            
+            state.children.forEach(child => {
+                const option = document.createElement('option');
+                option.value = child.id;
+                option.textContent = child.name;
+                if (child.id === state.currentChildId) {
+                    option.selected = true;
+                }
+                elements.activityChild.appendChild(option);
+            });
+        }
+
+        // Update add activity button state based on whether there are children
+        function updateAddActivityButtonState() {
+            const addActivityBtn = document.getElementById('addActivityBtn');
+            if (state.children.length === 0) {
+                addActivityBtn.disabled = true;
+                addActivityBtn.title = "Primero añade un niño/a";
+                addActivityBtn.style.opacity = "0.6";
+                addActivityBtn.style.cursor = "not-allowed";
+                addActivityBtn.innerHTML = '<i class="fas fa-plus"></i> Añade primero un niño/a';
+            } else {
+                addActivityBtn.disabled = false;
+                addActivityBtn.title = "Añadir nueva actividad";
+                addActivityBtn.style.opacity = "1";
+                addActivityBtn.style.cursor = "pointer";
+                addActivityBtn.innerHTML = '<i class="fas fa-plus"></i> Nueva Actividad';
+            }
+        }
+
+        // Show activities for a specific day with animation
+        function showDayActivities(dateStr, day, month, year) {
+            const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", 
+                              "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            
+            elements.selectedDate.textContent = `${day} de ${monthNames[month]} de ${year}`;
+            
+            const dayActivities = state.activities.filter(activity => activity.date === dateStr);
+            
+            // Animate the section appearing
+            elements.dayActivities.style.opacity = '0';
+            elements.dayActivities.style.transform = 'translateY(20px)';
+            elements.dayActivities.style.display = 'block';
+            
+            setTimeout(() => {
+                elements.dayActivities.style.opacity = '1';
+                elements.dayActivities.style.transform = 'translateY(0)';
+                elements.dayActivities.style.transition = 'all 0.5s ease';
+            }, 10);
+            
+            if (dayActivities.length === 0) {
+                elements.activitiesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-day"></i>
+                        <p>No hay actividades programadas para este día</p>
+                        <button class="btn btn-primary" style="margin-top: 15px;" id="addActivityForDay">
+                            <i class="fas fa-plus"></i> Añadir Actividad
+                        </button>
+                    </div>
+                `;
+                
+                // Add event listener to the button
+                document.getElementById('addActivityForDay')?.addEventListener('click', () => {
+                    if (state.children.length === 0) {
+                        showNotification('Primero añade un niño/a', 'warning');
+                        return;
+                    }
+                    
+                    // Establecer la fecha seleccionada para actividad
+                    state.selectedDateForActivity = dateStr;
+                    document.getElementById('activityDate').value = dateStr;
+                    
+                    // Renderizar calendario para mostrar el día seleccionado en amarillo
+                    renderCalendar();
+                    
+                    openActivityModal();
+                });
+            } else {
+                elements.activitiesList.innerHTML = '';
+                
+                dayActivities.forEach((activity, index) => {
+                    const child = state.children.find(c => c.id === activity.childId);
+                    if (!child) return;
+                    
+                    const activityElement = document.createElement('div');
+                    activityElement.className = 'child-item';
+                    activityElement.style.animationDelay = `${index * 0.1}s`;
+                    
+                    const activityTypeNames = {
+                        'sports': 'Deportes',
+                        'arts': 'Artes',
+                        'academic': 'Académica',
+                        'language': 'Idiomas',
+                        'music': 'Música'
+                    };
+                    
+                    const typeIcon = {
+                        'sports': 'futbol',
+                        'arts': 'palette',
+                        'academic': 'book',
+                        'language': 'language',
+                        'music': 'music'
+                    };
+                    
+                    activityElement.innerHTML = `
+                        <div class="child-avatar" style="background-color: ${child.avatarColor};">
+                            <i class="fas fa-${typeIcon[activity.type]}"></i>
+                        </div>
+                        <div class="child-info">
+                            <h4>${activity.title}</h4>
+                            <p><strong>${child.name}</strong> • ${activityTypeNames[activity.type]}</p>
+                            <p><i class="far fa-clock"></i> ${activity.time} • ${activity.duration} min</p>
+                            <p><i class="fas fa-map-marker-alt"></i> ${activity.location}</p>
+                            ${activity.description ? `<p>${activity.description}</p>` : ''}
+                        </div>
+                        <div class="child-actions">
+                            <button class="icon-btn edit-activity" data-activity-id="${activity.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="icon-btn delete delete-activity" data-activity-id="${activity.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    elements.activitiesList.appendChild(activityElement);
+                });
+                
+                // Add event listeners for edit and delete buttons
+                document.querySelectorAll('.edit-activity').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const activityId = parseInt(btn.dataset.activityId);
+                        openEditActivityModal(activityId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-activity').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const activityId = parseInt(btn.dataset.activityId);
+                        deleteActivity(activityId);
+                    });
+                });
+            }
+            
+            // Scroll to activities section with smooth animation
+            setTimeout(() => {
+                elements.dayActivities.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        // Open activity modal for adding new activity
+        function openActivityModal() {
+            // Check if there are children
+            if (state.children.length === 0) {
+                showNotification('Primero añade un niño/a', 'warning');
+                return;
+            }
+            
+            state.editingActivityId = null;
+            elements.modalTitle.textContent = 'NUEVA ACTIVIDAD EXTRAESCOLAR';
+            elements.deleteActivityBtn.style.display = 'none';
+            
+            // Reset form (pero mantener la fecha si ya estaba seleccionada)
+            elements.activityForm.reset();
+            
+            // Si hay una fecha seleccionada para actividad, mantenerla
+            if (state.selectedDateForActivity) {
+                document.getElementById('activityDate').value = state.selectedDateForActivity;
+            } else {
+                // Set default date if not already set
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('activityDate').value = today;
+                state.selectedDateForActivity = today;
+            }
+            
+            // Renderizar calendario para mostrar el día seleccionado en amarillo
+            renderCalendar();
+            
+            // Show modal with animation
+            elements.activityModal.classList.add('active');
+        }
+
+        // Open activity modal for editing
+        function openEditActivityModal(activityId) {
+            const activity = state.activities.find(a => a.id === activityId);
+            if (!activity) return;
+            
+            state.editingActivityId = activityId;
+            elements.modalTitle.textContent = 'EDITAR ACTIVIDAD';
+            elements.deleteActivityBtn.style.display = 'inline-block';
+            
+            // Fill form with activity data
+            document.getElementById('activityChild').value = activity.childId;
+            document.getElementById('activityTitle').value = activity.title;
+            document.getElementById('activityType').value = activity.type;
+            document.getElementById('activityDate').value = activity.date;
+            document.getElementById('activityTime').value = activity.time;
+            document.getElementById('activityDuration').value = activity.duration;
+            document.getElementById('activityLocation').value = activity.location;
+            document.getElementById('activityDescription').value = activity.description || '';
+            
+            // Establecer la fecha seleccionada para actividad
+            state.selectedDateForActivity = activity.date;
+            
+            // Update image placeholder based on activity type
+            const typeIcon = {
+                'sports': 'futbol',
+                'arts': 'palette',
+                'academic': 'book',
+                'language': 'language',
+                'music': 'music'
+            };
+            
+            const placeholderIcon = elements.activityImageContainer.querySelector('.image-placeholder i');
+            placeholderIcon.className = `fas fa-${typeIcon[activity.type] || 'image'}`;
+            
+            // Renderizar calendario para mostrar el día seleccionado en amarillo
+            renderCalendar();
+            
+            // Show modal with animation
+            elements.activityModal.classList.add('active');
+        }
+
+        // Save activity (add or update)
+        function saveActivity(formData) {
+            // Add animation to save button
+            const saveBtn = document.getElementById('saveActivityBtn');
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+            saveBtn.disabled = true;
+            
+            setTimeout(() => {
+                if (state.editingActivityId) {
+                    // Update existing activity
+                    const index = state.activities.findIndex(a => a.id === state.editingActivityId);
+                    if (index !== -1) {
+                        state.activities[index] = {
+                            ...state.activities[index],
+                            ...formData,
+                            id: state.editingActivityId
+                        };
+                    }
+                } else {
+                    // Add new activity
+                    const newId = state.activities.length > 0 ? 
+                        Math.max(...state.activities.map(a => a.id)) + 1 : 1;
+                    
+                    state.activities.push({
+                        id: newId,
+                        ...formData
+                    });
+                }
+                
+                // Limpiar fecha seleccionada
+                state.selectedDateForActivity = null;
+                
+                // Update UI
+                renderCalendar();
+                renderChildrenList();
+                closeActivityModal();
+                
+                // Reset save button
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> Guardar Actividad';
+                saveBtn.disabled = false;
+                
+                // If day activities are showing, update them
+                if (elements.dayActivities.style.display === 'block') {
+                    const dateStr = document.getElementById('activityDate').value;
+                    const [year, month, day] = dateStr.split('-').map(Number);
+                    showDayActivities(dateStr, day, month - 1, year);
+                }
+                
+                // Show success message with animation
+                showNotification('Actividad guardada correctamente', 'success');
+            }, 800);
+        }
+
+        // Delete activity with animation
+        function deleteActivity(activityId) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta actividad?')) {
+                // Find activity element and animate deletion
+                const activityElement = document.querySelector(`[data-activity-id="${activityId}"]`);
+                if (activityElement) {
+                    activityElement.style.transform = 'scale(0.8)';
+                    activityElement.style.opacity = '0.5';
+                    activityElement.style.transition = 'all 0.3s';
+                }
+                
+                setTimeout(() => {
+                    state.activities = state.activities.filter(a => a.id !== activityId);
+                    
+                    // Limpiar fecha seleccionada
+                    state.selectedDateForActivity = null;
+                    
+                    // Update UI
+                    renderCalendar();
+                    renderChildrenList();
+                    closeActivityModal();
+                    
+                    // If day activities are showing, update them
+                    if (elements.dayActivities.style.display === 'block') {
+                        elements.dayActivities.style.display = 'none';
+                    }
+                    
+                    // Show notification
+                    showNotification('Actividad eliminada', 'danger');
+                }, 300);
+            }
+        }
+
+        // Delete child with animation
+        function deleteChild(childId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este niño/niña? También se eliminarán todas sus actividades.')) {
+                // Find child element and animate deletion
+                const childElement = document.querySelector(`[data-child-id="${childId}"]`);
+                if (childElement) {
+                    childElement.style.transform = 'translateX(-100px)';
+                    childElement.style.opacity = '0';
+                    childElement.style.transition = 'all 0.4s';
+                }
+                
+                setTimeout(() => {
+                    // Remove child
+                    state.children = state.children.filter(c => c.id !== childId);
+                    
+                    // Remove activities for this child
+                    state.activities = state.activities.filter(a => a.childId !== childId);
+                    
+                    // Update current child if needed
+                    if (state.currentChildId === childId) {
+                        state.currentChildId = state.children.length > 0 ? state.children[0].id : null;
+                    }
+                    
+                    // Limpiar fecha seleccionada
+                    state.selectedDateForActivity = null;
+                    
+                    // Update UI
+                    renderCalendar();
+                    renderChildrenList();
+                    updateActivityChildOptions();
+                    updateAddActivityButtonState();
+                    
+                    // Show notification
+                    showNotification('Niño/a eliminado/a', 'danger');
+                }, 400);
+            }
+        }
+
+        // Close activity modal
+        function closeActivityModal() {
+            elements.activityModal.classList.remove('active');
+            state.editingActivityId = null;
+            state.selectedDateForActivity = null;
+            
+            // Renderizar calendario para quitar el resaltado amarillo
+            renderCalendar();
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            // Remove existing notification
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            // Add styles for notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'rgba(40, 167, 69, 0.9)' : 
+                            type === 'warning' ? 'rgba(255, 193, 7, 0.9)' : 
+                            'rgba(220, 53, 69, 0.9)'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                z-index: 10000;
+                transform: translateX(100px);
+                opacity: 0;
+                transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+                backdrop-filter: blur(5px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                max-width: 300px;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+                notification.style.opacity = '1';
+            }, 10);
+            
+            // Animate out after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100px)';
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 500);
+            }, 3000);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Calendar navigation with animation
+            elements.prevMonth.addEventListener('click', () => {
+                // Add click animation
+                elements.prevMonth.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    elements.prevMonth.style.transform = '';
+                }, 200);
+                
+                state.currentDate.setMonth(state.currentDate.getMonth() - 1);
+                renderCalendar();
+            });
+            
+            elements.nextMonth.addEventListener('click', () => {
+                // Add click animation
+                elements.nextMonth.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    elements.nextMonth.style.transform = '';
+                }, 200);
+                
+                state.currentDate.setMonth(state.currentDate.getMonth() + 1);
+                renderCalendar();
+            });
+            
+            // Today button
+            const todayBtn = document.createElement('button');
+            todayBtn.className = 'btn btn-outline';
+            todayBtn.innerHTML = '<i class="fas fa-calendar-day"></i> Hoy';
+            todayBtn.id = 'todayBtn';
+            todayBtn.style.marginLeft = 'auto';
+            
+            // Find calendar-header and add the button
+            const calendarHeader = document.querySelector('.calendar-header');
+            const calendarNav = document.querySelectorAll('.calendar-nav')[1];
+            calendarNav.appendChild(todayBtn);
+            
+            todayBtn.addEventListener('click', () => {
+                // Add click animation
+                todayBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    todayBtn.style.transform = '';
+                }, 200);
+                
+                state.currentDate = new Date();
+                renderCalendar();
+                
+                // Show today's activities
+                const today = new Date();
+                const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                showDayActivities(dateStr, today.getDate(), today.getMonth(), today.getFullYear());
+            });
+            
+            // Add child form
+            elements.childForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('childName').value;
+                const age = parseInt(document.getElementById('childAge').value);
+                const school = document.getElementById('childSchool').value;
+                
+                // Generate a random color for the avatar
+                const colors = ['#e91e63', '#2196f3', '#9c27b0', '#4caf50', '#ff9800', '#795548', '#00bcd4', '#8bc34a'];
+                const avatarColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Create new child
+                const newId = state.children.length > 0 ? 
+                    Math.max(...state.children.map(c => c.id)) + 1 : 1;
+                
+                const newChild = {
+                    id: newId,
+                    name,
+                    age,
+                    school,
+                    avatarColor
+                };
+                
+                state.children.push(newChild);
+                
+                // Select the new child if it's the first one
+                if (state.children.length === 1) {
+                    state.currentChildId = newId;
+                }
+                
+                // Update UI
+                renderChildrenList();
+                updateActiveChild();
+                
+                // Reset form
+                elements.childForm.reset();
+                
+                // Show success notification
+                showNotification(`Niño/a "${name}" añadido/a correctamente`, 'success');
+            });
+            
+            // Activity modal
+            elements.addActivityBtn.addEventListener('click', openActivityModal);
+            
+            elements.closeModal.addEventListener('click', closeActivityModal);
+            
+            elements.cancelActivityBtn.addEventListener('click', closeActivityModal);
+            
+            elements.deleteActivityBtn.addEventListener('click', () => {
+                if (state.editingActivityId) {
+                    deleteActivity(state.editingActivityId);
+                }
+            });
+            
+            // Close modal when clicking outside
+            elements.activityModal.addEventListener('click', (e) => {
+                if (e.target === elements.activityModal) {
+                    closeActivityModal();
+                }
+            });
+            
+            // Activity form submission
+            elements.activityForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Check if there are children
+                if (state.children.length === 0) {
+                    showNotification('Primero añade un niño/a', 'warning');
+                    return;
+                }
+                
+                const formData = {
+                    childId: parseInt(document.getElementById('activityChild').value),
+                    title: document.getElementById('activityTitle').value,
+                    type: document.getElementById('activityType').value,
+                    date: document.getElementById('activityDate').value,
+                    time: document.getElementById('activityTime').value,
+                    duration: parseInt(document.getElementById('activityDuration').value),
+                    location: document.getElementById('activityLocation').value,
+                    description: document.getElementById('activityDescription').value,
+                    image: "" // In a real app, this would handle image uploads
+                };
+                
+                saveActivity(formData);
+            });
+            
+            // Export functionality
+            elements.exportBtn.addEventListener('click', () => {
+                // Add animation
+                elements.exportBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    elements.exportBtn.style.transform = '';
+                }, 200);
+                
+                // In a real app, this would generate a PDF or CSV file
+                showNotification('Preparando exportación...', 'success');
+                setTimeout(() => {
+                    showNotification('Exportación completada (simulada)', 'success');
+                }, 1500);
+            });
+            
+            // Activity type change - update image placeholder
+            document.getElementById('activityType').addEventListener('change', function() {
+                const type = this.value;
+                const placeholder = elements.activityImageContainer.querySelector('.image-placeholder i');
+                
+                const icons = {
+                    'sports': 'futbol',
+                    'arts': 'palette',
+                    'academic': 'book',
+                    'language': 'language',
+                    'music': 'music'
+                };
+                
+                placeholder.className = `fas fa-${icons[type] || 'calendar-check'}`;
+                
+                // Add animation to placeholder
+                placeholder.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    placeholder.style.transform = '';
+                }, 300);
+            });
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

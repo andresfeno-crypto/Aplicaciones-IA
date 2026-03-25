@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Astra · Tarot permanente por tema</title>
+    <!-- Fonts e iconos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0c0a14;
+            background-image: radial-gradient(circle at 70% 10%, #2a1e3a 0%, #0a0712 90%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: 'Montserrat', sans-serif;
+            color: #ece6e0;
+        }
+
+        .app-container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(18, 14, 26, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(200, 170, 220, 0.25);
+            border-radius: 48px;
+            padding: 32px 28px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(180, 140, 220, 0.2) inset;
+        }
+
+        /* Encabezado */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f3e7c8, #cfb595);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(200, 160, 255, 0.5);
+            letter-spacing: 0.05em;
+            line-height: 1.2;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            color: #b9a8d2;
+            border-top: 1px solid #4a3e5a;
+            border-bottom: 1px solid #4a3e5a;
+            padding: 10px 0;
+            margin-top: 10px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* Selector de tarotista */
+        .reader-selector {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .reader-btn {
+            background: rgba(30, 24, 42, 0.8);
+            border: 1px solid #5f4b7a;
+            color: #d9cfec;
+            padding: 10px 22px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reader-btn i { font-size: 1.1rem; color: #c8aed0; }
+        .reader-btn.active {
+            background: linear-gradient(145deg, #6b4f8a, #4f3a6b);
+            border-color: #cbadf0;
+            color: #fff6e6;
+            box-shadow: 0 0 15px #a07dd0;
+        }
+
+        /* Nombre de usuario */
+        .user-row {
+            margin-bottom: 20px;
+        }
+        .user-row input {
+            width: 100%;
+            background: rgba(15, 12, 22, 0.8);
+            border: 1px solid #5d4a77;
+            border-radius: 40px;
+            padding: 14px 22px;
+            font-size: 1rem;
+            color: #f0e6ff;
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Selector de temas (amor, salud, dinero, trabajo) */
+        .theme-selector {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .theme-btn {
+            background: rgba(26, 20, 36, 0.9);
+            border: 1px solid #7b64a0;
+            color: #e0d0f0;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .theme-btn i { font-size: 1.2rem; }
+        .theme-btn.active {
+            background: #8a6cb0;
+            border-color: #e2bfff;
+            color: white;
+            box-shadow: 0 0 20px #ad85d0;
+        }
+
+        /* Botón mistico (ahora para generar nueva tirada en el tema activo) */
+        .btn-mistico {
+            background: linear-gradient(145deg, #5e4680, #3f3157);
+            border: 1px solid #9f81c0;
+            color: #f5e9d2;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 6px 0 #211b30, 0 10px 20px rgba(0, 0, 0, 0.6);
+            font-family: 'Cormorant Garamond', serif;
+            margin-bottom: 20px;
+        }
+        .btn-mistico:hover {
+            background: linear-gradient(145deg, #6f5498, #4f3b6f);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #211b30, 0 15px 25px black;
+        }
+        .btn-mistico:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #211b30, 0 10px 20px black;
+        }
+
+        /* Panel de resultados */
+        .result-area {
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spread-title {
+            font-size: 1.8rem;
+            font-family: 'Cormorant Garamond', serif;
+            color: #e4cfb3;
+            border-left: 5px solid #b289d6;
+            padding-left: 20px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .cards-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card-item {
+            background: rgba(32, 26, 42, 0.8);
+            border-radius: 30px;
+            padding: 18px;
+            display: flex;
+            gap: 20px;
+            border: 2px solid #8f76b0;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6), inset 0 2px 5px rgba(255,215,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .card-item:hover {
+            transform: scale(1.01);
+            border-color: #dbbaff;
+        }
+
+        .card-icon {
+            width: 90px;
+            height: 130px;
+            background: #211a30;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #c9aa70;
+            font-size: 3rem;
+            color: #f5d742;
+            text-shadow: 0 0 12px #f9e281;
+            box-shadow: inset 0 0 20px #2e2342, 0 5px 15px black;
+        }
+
+        .card-icon span {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #ecd9b0;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-content .position {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #c7aae0;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .card-content h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Cormorant Garamond', serif;
+            color: #eedcba;
+            margin-bottom: 6px;
+        }
+
+        .card-content .meaning {
+            font-size: 0.9rem;
+            color: #d2c4e8;
+            line-height: 1.5;
+            font-weight: 300;
+        }
+
+        .advice-box {
+            background: rgba(38, 30, 48, 0.9);
+            border-radius: 32px;
+            padding: 24px;
+            border: 1px solid #ac8ec9;
+            margin: 20px 0 25px;
+            box-shadow: 0 0 30px rgba(120, 80, 170, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .advice-box p {
+            font-size: 1.1rem;
+            font-family: 'Cormorant Garamond', serif;
+            color: #edd7b0;
+            line-height: 1.6;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .voice-btn {
+            background: rgba(44, 34, 56, 0.9);
+            border: 1px solid #b18ad6;
+            color: #f5e9d2;
+            padding: 16px 24px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: 0.2s;
+            margin-bottom: 15px;
+            backdrop-filter: blur(8px);
+        }
+        .voice-btn:hover {
+            background: #4f3d6b;
+            border-color: #e2bfff;
+            box-shadow: 0 0 20px #b38ef0;
+        }
+
+        .disclaimer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #7a6695;
+            margin-top: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 550px) {
+            .card-item { flex-direction: column; align-items: center; text-align: center; }
+            .card-icon { width: 100px; height: 140px; }
+            .spread-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>✦ A S T R A ✦</h1>
+            <p>Tarot permanente · Una tirada por tema</p>
+        </div>
+
+        <!-- Selector de tarotista -->
+        <div class="reader-selector" id="readerSelector">
+            <button class="reader-btn active" data-reader="astra"><i class="fas fa-moon"></i> Astra</button>
+            <button class="reader-btn" data-reader="helena"><i class="fas fa-feather"></i> Helena</button>
+            <button class="reader-btn" data-reader="marco"><i class="fas fa-crown"></i> Marco</button>
+        </div>
+
+        <!-- Nombre del consultante (vacío por defecto) -->
+        <div class="user-row">
+            <input type="text" id="userName" placeholder="Tu nombre" value="">
+        </div>
+
+        <!-- Temas fijos: amor, salud, dinero, trabajo -->
+        <div class="theme-selector" id="themeSelector">
+            <button class="theme-btn active" data-theme="amor"><i class="fas fa-heart"></i> Amor</button>
+            <button class="theme-btn" data-theme="salud"><i class="fas fa-leaf"></i> Salud</button>
+            <button class="theme-btn" data-theme="dinero"><i class="fas fa-coins"></i> Dinero</button>
+            <button class="theme-btn" data-theme="trabajo"><i class="fas fa-briefcase"></i> Trabajo</button>
+        </div>
+
+        <!-- Botón para generar/revelar tirada (solo para el tema activo, si no existe) -->
+        <button class="btn-mistico" id="drawBtn"><i class="fas fa-crystal-ball"></i> Revelar tirada para este tema</button>
+
+        <!-- Panel de resultados -->
+        <div id="resultPanel" class="result-area" style="display: none;">
+            <div class="spread-title" id="themeTitle">✧ Tres arcanos · Amor ✧</div>
+            <div id="cardsContainer" class="cards-grid"></div>
+            <div id="adviceContainer" class="advice-box"></div>
+            <button class="voice-btn" id="voiceBtn"><i class="fas fa-headphones-alt"></i> Escuchar lectura</button>
+            <div class="disclaimer">* Lectura espiritual · Cada tema guarda su tirada</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ------------------------------------------------------------
+            // MAZO DE ARCANA MAYORES (Rider Waite)
+            const cartas = [
+                { nombre: "El Mago", imagen: "Ⅰ", significadoBase: "Manifestación, poder personal, creatividad. Indica que tienes las herramientas necesarias." },
+                { nombre: "La Sacerdotisa", imagen: "Ⅱ", significadoBase: "Intuición, misterio, sabiduría interior. Escucha tu voz interna." },
+                { nombre: "La Emperatriz", imagen: "Ⅲ", significadoBase: "Fertilidad, abundancia, naturaleza. Etapa de crecimiento y creatividad." },
+                { nombre: "El Emperador", imagen: "Ⅳ", significadoBase: "Autoridad, estructura, control. Necesitas establecer orden." },
+                { nombre: "El Hierofante", imagen: "Ⅴ", significadoBase: "Tradición, espiritualidad, conformidad. Busca guía espiritual." },
+                { nombre: "Los Enamorados", imagen: "Ⅵ", significadoBase: "Decisiones del corazón, relaciones, dilemas. Una elección importante." },
+                { nombre: "El Carro", imagen: "Ⅶ", significadoBase: "Voluntad, determinación, victoria. Controla tus emociones." },
+                { nombre: "La Justicia", imagen: "Ⅷ", significadoBase: "Equilibrio, karma, verdad. Las acciones tienen consecuencias." },
+                { nombre: "El Ermitaño", imagen: "Ⅸ", significadoBase: "Introspección, soledad, guía interior. Momento de reflexión." },
+                { nombre: "La Rueda de la Fortuna", imagen: "Ⅹ", significadoBase: "Cambio, destino, ciclos. Todo fluye, acepta el cambio." },
+                { nombre: "La Fuerza", imagen: "Ⅺ", significadoBase: "Coraje, paciencia, dominio interior. La verdadera fuerza está en la calma." },
+                { nombre: "El Colgado", imagen: "Ⅻ", significadoBase: "Sacrificio, nueva perspectiva, espera. Mira desde otro ángulo." },
+                { nombre: "La Muerte", imagen: "XIII", significadoBase: "Transformación, final, renacimiento. Cierra un ciclo para que algo nuevo nazca." },
+                { nombre: "La Templanza", imagen: "XIV", significadoBase: "Paciencia, equilibrio, armonía. Combina opuestos con serenidad." },
+                { nombre: "El Diablo", imagen: "XV", significadoBase: "Ataduras, materialismo, sombras. Examina qué te esclaviza." },
+                { nombre: "La Torre", imagen: "XVI", significadoBase: "Caída repentina, revelación, quiebre. Lo que creías estable se derrumba." },
+                { nombre: "La Estrella", imagen: "XVII", significadoBase: "Esperanza, inspiración, conexión divina. Tiempo de sanación." },
+                { nombre: "La Luna", imagen: "XVIII", significadoBase: "Ilusión, miedo, intuición. No todo es lo que parece." },
+                { nombre: "El Sol", imagen: "XIX", significadoBase: "Alegría, éxito, vitalidad. Etapa luminosa, todo florece." },
+                { nombre: "El Juicio", imagen: "XX", significadoBase: "Renovación, llamada interior, despertar. Es momento de renacer." },
+                { nombre: "El Mundo", imagen: "XXI", significadoBase: "Cumplimiento, totalidad, viaje. Has completado un ciclo." },
+                { nombre: "El Loco", imagen: "0", significadoBase: "Inocencia, nuevos comienzos, aventura. Salta al vacío con fe." }
+            ];
+
+            const posiciones = ["Pasado", "Presente", "Futuro / Obstáculo"];
+
+            // Estilos de tarotistas
+            const estilos = {
+                astra: {
+                    nombre: "Astra",
+                    tono: "místico",
+                    prefijo: "Los arcanos revelan",
+                    sufijo: "El universo te habla.",
+                    consejos: [
+                        "Confía en el proceso, incluso cuando no veas la salida. La luna siempre regresa.",
+                        "La paciencia es la llave que abre las puertas del destino. No forces, permite.",
+                        "Escucha tu intuición, ella conoce caminos que la mente ignora.",
+                        "Suelta el control y observa cómo el universo teje a tu favor.",
+                        "El miedo es solo una sombra; enfréntalo y verás que no tiene cuerpo."
+                    ]
+                },
+                helena: {
+                    nombre: "Helena",
+                    tono: "empático",
+                    prefijo: "Siento que",
+                    sufijo: "Tu corazón ya sabe la respuesta.",
+                    consejos: [
+                        "Abraza tus emociones, son faros en la oscuridad.",
+                        "El amor propio es la base de todo vínculo sano.",
+                        "Permítete sentir sin juzgarte, así sanarás.",
+                        "La vulnerabilidad no es debilidad, es tu mayor fortaleza.",
+                        "Rodéate de quienes te recuerden tu luz."
+                    ]
+                },
+                marco: {
+                    nombre: "Marco",
+                    tono: "directo",
+                    prefijo: "Está claro que",
+                    sufijo: "Toma las riendas, no esperes.",
+                    consejos: [
+                        "Deja de postergar, el momento es ahora.",
+                        "Asume la responsabilidad de tus decisiones.",
+                        "Lo que no te suma, resta. Elimínalo.",
+                        "Actúa con determinación, sin miedo al error.",
+                        "La verdad puede doler, pero siempre libera."
+                    ]
+                }
+            };
+
+            // Temas disponibles
+            const temas = ['amor', 'salud', 'dinero', 'trabajo'];
+            // Mapa para almacenar las tiradas por usuario y tema: { usuario: { tema: { cartas, interpretacion, consejo } } }
+            let tiradasGuardadas = {};
+
+            // Elementos DOM
+            const userName = document.getElementById('userName');
+            const themeBtns = document.querySelectorAll('.theme-btn');
+            const readerBtns = document.querySelectorAll('.reader-btn');
+            const drawBtn = document.getElementById('drawBtn');
+            const resultPanel = document.getElementById('resultPanel');
+            const cardsContainer = document.getElementById('cardsContainer');
+            const adviceContainer = document.getElementById('adviceContainer');
+            const voiceBtn = document.getElementById('voiceBtn');
+            const themeTitle = document.getElementById('themeTitle');
+
+            let currentTheme = 'amor';
+            let currentReader = 'astra';
+            let currentInterpretation = ''; // para voz
+
+            // Cambiar tema activo
+            themeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    themeBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentTheme = btn.getAttribute('data-theme');
+                    themeTitle.innerText = `✧ Tres arcanos · ${currentTheme.charAt(0).toUpperCase() + currentTheme.slice(1)} ✧`;
+                    mostrarTiradaActual();
+                });
+            });
+
+            // Cambiar tarotista
+            readerBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    readerBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentReader = btn.getAttribute('data-reader');
+                    // Al cambiar el tarotista, reinterpretamos la tirada actual si existe
+                    mostrarTiradaActual();
+                });
+            });
+
+            // Obtener nombre actual
+            function getNombre() {
+                return userName.value.trim() || 'Consultante';
+            }
+
+            // Mostrar la tirada guardada para el tema actual y el usuario actual, si existe
+            function mostrarTiradaActual() {
+                const nombre = getNombre();
+                if (!tiradasGuardadas[nombre]) tiradasGuardadas[nombre] = {};
+                const tirada = tiradasGuardadas[nombre][currentTheme];
+                if (tirada) {
+                    // Renderizar las cartas guardadas
+                    renderizarCartas(tirada.cartas, tirada.interpretaciones);
+                    adviceContainer.innerHTML = `<p><i class="fas fa-feather"></i> ${tirada.consejo}</p>`;
+                    currentInterpretation = tirada.textoCompleto;
+                    resultPanel.style.display = 'block';
+                } else {
+                    // No hay tirada para este tema, ocultamos resultados
+                    resultPanel.style.display = 'none';
+                }
+            }
+
+            // Generar una nueva tirada (3 cartas aleatorias)
+            function generarNuevaTirada() {
+                const copia = [...cartas];
+                const seleccionadas = [];
+                for (let i = 0; i < 3; i++) {
+                    if (copia.length === 0) break;
+                    const randomIndex = Math.floor(Math.random() * copia.length);
+                    seleccionadas.push(copia[randomIndex]);
+                    copia.splice(randomIndex, 1);
+                }
+                return seleccionadas;
+            }
+
+            // Interpretar según estilo
+            function interpretarCarta(carta, posicion, estilo) {
+                const base = carta.significadoBase.toLowerCase();
+                switch (estilo.tono) {
+                    case 'místico':
+                        return `${estilo.prefijo} que en ${posicion.toLowerCase()}, ${carta.nombre} simboliza ${base}. ${estilo.sufijo}`;
+                    case 'empático':
+                        return `${estilo.prefijo} en tu ${posicion.toLowerCase()}, la energía de ${carta.nombre} te trae un mensaje de ${base}. ${estilo.sufijo}`;
+                    case 'directo':
+                        return `${estilo.prefijo} en ${posicion.toLowerCase()} tienes la influencia de ${carta.nombre}: ${base}. ${estilo.sufijo}`;
+                    default: return base;
+                }
+            }
+
+            // Obtener consejo aleatorio del estilo
+            function getConsejo(estilo) {
+                const lista = estilo.consejos;
+                return lista[Math.floor(Math.random() * lista.length)];
+            }
+
+            // Renderizar las cartas en el DOM
+            function renderizarCartas(cartasSeleccionadas, interpretaciones) {
+                let html = '';
+                cartasSeleccionadas.forEach((carta, index) => {
+                    html += `
+                        <div class="card-item">
+                            <div class="card-icon">
+                                ${carta.imagen}
+                                <span>${carta.nombre}</span>
+                            </div>
+                            <div class="card-content">
+                                <span class="position">${posiciones[index]}</span>
+                                <h3>${carta.nombre}</h3>
+                                <p class="meaning">${interpretaciones[index]}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                cardsContainer.innerHTML = html;
+            }
+
+            // Crear tirada para el tema actual (la guarda y muestra)
+            function crearTirada() {
+                const nombre = getNombre();
+                const estilo = estilos[currentReader];
+                const cartasSeleccionadas = generarNuevaTirada();
+
+                // Generar interpretaciones para cada carta
+                const interpretaciones = cartasSeleccionadas.map((carta, idx) => 
+                    interpretarCarta(carta, posiciones[idx], estilo)
+                );
+
+                const consejo = getConsejo(estilo);
+
+                // Construir texto completo para voz
+                let textoCompleto = `Tarotista ${estilo.nombre} (${estilo.tono}). Consulta para ${nombre} sobre ${currentTheme}.\n\n`;
+                cartasSeleccionadas.forEach((carta, idx) => {
+                    textoCompleto += `${posiciones[idx]}: ${carta.nombre}. ${interpretaciones[idx]}\n\n`;
+                });
+                textoCompleto += `\n✧ Consejo de ${estilo.nombre} ✧\n${consejo}`;
+
+                // Guardar en memoria
+                if (!tiradasGuardadas[nombre]) tiradasGuardadas[nombre] = {};
+                tiradasGuardadas[nombre][currentTheme] = {
+                    cartas: cartasSeleccionadas,
+                    interpretaciones: interpretaciones,
+                    consejo: consejo,
+                    textoCompleto: textoCompleto
+                };
+
+                // Mostrar
+                renderizarCartas(cartasSeleccionadas, interpretaciones);
+                adviceContainer.innerHTML = `<p><i class="fas fa-feather"></i> ${consejo}</p>`;
+                currentInterpretation = textoCompleto;
+                resultPanel.style.display = 'block';
+            }
+
+            // Evento del botón revelar
+            drawBtn.addEventListener('click', () => {
+                const nombre = getNombre();
+                if (!tiradasGuardadas[nombre]) tiradasGuardadas[nombre] = {};
+                // Si ya existe una tirada para este tema, preguntar si desea reemplazarla
+                if (tiradasGuardadas[nombre][currentTheme]) {
+                    if (confirm(`Ya existe una tirada para ${currentTheme}. ¿Deseas generar una nueva? La anterior se perderá.`)) {
+                        crearTirada();
+                    } else {
+                        // Mostrar la existente
+                        mostrarTiradaActual();
+                    }
+                } else {
+                    crearTirada();
+                }
+            });
+
+            // Botón de voz
+            voiceBtn.addEventListener('click', () => {
+                if (!currentInterpretation) {
+                    alert("Primero realiza una tirada.");
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(currentInterpretation);
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                const voces = window.speechSynthesis.getVoices();
+                const vozEspañola = voces.find(v => v.lang.includes('es') && (v.name.includes('Female') || v.name.includes('femenina') || v.name.includes('Google español')));
+                if (vozEspañola) utterance.voice = vozEspañola;
+                window.speechSynthesis.speak(utterance);
+            });
+
+            // Precarga de voces
+            window.speechSynthesis.getVoices();
+
+            // No se realiza ninguna tirada automática al cargar la página.
+            // El usuario debe ingresar su nombre y hacer clic en "Revelar tirada".
+        })();
+    </script>
+</body>
+</html>

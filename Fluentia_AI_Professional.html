@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fluentia AI</title>
+
+<link rel="manifest" href="data:application/json,{
+  &quot;name&quot;:&quot;Fluentia AI&quot;,
+  &quot;short_name&quot;:&quot;Fluentia&quot;,
+  &quot;start_url&quot;:&quot;.&quot;,
+  &quot;display&quot;:&quot;standalone&quot;,
+  &quot;background_color&quot;:&quot;#0f172a&quot;,
+  &quot;theme_color&quot;:&quot;#2563eb&quot;
+}">
+
+<style>
+:root{
+  --primary:#2563eb;
+  --bg:#0f172a;
+  --card:#1e293b;
+  --text:#f1f5f9;
+  --accent:#22c55e;
+}
+body{
+  margin:0;
+  font-family:Inter, system-ui;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:#111827;
+  padding:15px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:18px;
+}
+button{
+  background:var(--primary);
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  color:white;
+  cursor:pointer;
+}
+input, select{
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  width:100%;
+  margin-top:10px;
+}
+.card{
+  background:var(--card);
+  margin:20px;
+  padding:20px;
+  border-radius:16px;
+}
+.hidden{display:none;}
+.progress{
+  height:10px;
+  background:#334155;
+  border-radius:10px;
+  overflow:hidden;
+}
+.bar{
+  height:100%;
+  background:var(--accent);
+  width:0%;
+}
+.leaderboard-item{
+  display:flex;
+  justify-content:space-between;
+  margin:8px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div>Fluentia AI 🚀</div>
+<div id="userInfo"></div>
+</header>
+
+<div id="loginScreen" class="card">
+<h2>Welcome</h2>
+<input id="username" placeholder="Enter your name">
+<select id="levelSelect">
+<option value="A1">A1 Beginner</option>
+<option value="A2">A2 Elementary</option>
+<option value="B1">B1 Intermediate</option>
+<option value="B2">B2 Upper</option>
+<option value="C1">C1 Advanced</option>
+</select>
+<button onclick="login()">Start Learning</button>
+</div>
+
+<div id="app" class="hidden">
+
+<div class="card">
+<h3>Dashboard</h3>
+XP: <span id="xp"></span> |
+Streak 🔥: <span id="streak"></span> |
+Level: <span id="level"></span>
+<div class="progress"><div class="bar" id="xpBar"></div></div>
+</div>
+
+<div class="card">
+<h3>Lesson</h3>
+<iframe width="100%" height="250" src="https://www.youtube.com/embed/8gJzH8XG8wE" 
+title="Lesson Video" frameborder="0" allowfullscreen></iframe>
+<p id="lessonText"></p>
+<input id="lessonAnswer" placeholder="Type your answer">
+<button onclick="checkLesson()">Submit</button>
+<p id="lessonFeedback"></p>
+</div>
+
+<div class="card">
+<h3>Speaking Practice 🎤</h3>
+<input id="speechOutput" placeholder="Speak and see transcript">
+<button onclick="startSpeech()">Start Speaking</button>
+</div>
+
+<div class="card">
+<h3>AI Conversation 👩‍🏫</h3>
+<input id="aiInput" placeholder="Talk to your AI teacher">
+<button onclick="aiReply()">Send</button>
+<p id="aiOutput"></p>
+</div>
+
+<div class="card">
+<h3>Leaderboard 🌍</h3>
+<div id="leaderboard"></div>
+</div>
+
+</div>
+
+<script>
+const state={
+user:null,
+xp:0,
+streak:0,
+level:null,
+cards:[
+{word:"hello",interval:1,next:Date.now()},
+{word:"future",interval:1,next:Date.now()},
+{word:"environment",interval:1,next:Date.now()}
+]
+};
+
+function login(){
+const name=document.getElementById("username").value;
+const level=document.getElementById("levelSelect").value;
+if(!name)return;
+state.user=name;
+state.level=level;
+document.getElementById("loginScreen").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("userInfo").innerText=name;
+render();
+loadLesson();
+}
+
+function render(){
+document.getElementById("xp").innerText=state.xp;
+document.getElementById("streak").innerText=state.streak;
+document.getElementById("level").innerText=state.level;
+document.getElementById("xpBar").style.width=(state.xp%100)+"%";
+renderLeaderboard();
+}
+
+function loadLesson(){
+document.getElementById("lessonText").innerText="Translate the word: "+state.cards[0].word;
+}
+
+function checkLesson(){
+const answer=document.getElementById("lessonAnswer").value.trim().toLowerCase();
+const correct=state.cards[0].word;
+if(answer===correct){
+state.xp+=10;
+state.streak++;
+state.cards[0].interval*=2;
+state.cards[0].next=Date.now()+state.cards[0].interval*86400000;
+document.getElementById("lessonFeedback").innerText="Correct!";
+}else{
+state.streak=0;
+state.cards[0].interval=1;
+document.getElementById("lessonFeedback").innerText="Incorrect.";
+}
+document.getElementById("lessonAnswer").value="";
+render();
+}
+
+function startSpeech(){
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const recognition=new SpeechRecognition();
+recognition.lang="en-US";
+recognition.start();
+recognition.onresult=(e)=>{
+document.getElementById("speechOutput").value=e.results[0][0].transcript;
+};
+}
+
+function aiReply(){
+const input=document.getElementById("aiInput").value;
+const responses=[
+"Great answer! Can you expand that idea?",
+"Good job. Let's improve the grammar slightly.",
+"Interesting point. Why do you think that?",
+"Excellent. Try using a more advanced structure."
+];
+const r=responses[Math.floor(Math.random()*responses.length)];
+document.getElementById("aiOutput").innerText=r;
+}
+
+function renderLeaderboard(){
+const mock=[
+{name:"Anna",xp:220},
+{name:"Luis",xp:180},
+{name:state.user,xp:state.xp}
+];
+mock.sort((a,b)=>b.xp-a.xp);
+const container=document.getElementById("leaderboard");
+container.innerHTML="";
+mock.forEach(u=>{
+const div=document.createElement("div");
+div.className="leaderboard-item";
+div.innerHTML="<span>"+u.name+"</span><span>"+u.xp+" XP</span>";
+container.appendChild(div);
+});
+}
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register(URL.createObjectURL(new Blob([`
+self.addEventListener('install',e=>{
+e.waitUntil(caches.open('v1').then(c=>c.addAll(['./'])))
+})
+self.addEventListener('fetch',e=>{
+e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))
+})
+`],{type:'text/javascript'})))
+}
+</script>
+
+</body>
+</html>

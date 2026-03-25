@@ -1,0 +1,181 @@
+<script>
+(function() {
+    try {
+        // ---------- DATOS ----------
+        const cartas = [
+            { nombre: "El Mago", imagen: "Ⅰ", significadoBase: "Manifestación, poder personal, creatividad." },
+            { nombre: "La Sacerdotisa", imagen: "Ⅱ", significadoBase: "Intuición, misterio, sabiduría interior." },
+            { nombre: "La Emperatriz", imagen: "Ⅲ", significadoBase: "Fertilidad, abundancia, naturaleza." },
+            { nombre: "El Emperador", imagen: "Ⅳ", significadoBase: "Autoridad, estructura, control." },
+            { nombre: "El Hierofante", imagen: "Ⅴ", significadoBase: "Tradición, espiritualidad, conformidad." },
+            { nombre: "Los Enamorados", imagen: "Ⅵ", significadoBase: "Decisiones del corazón, relaciones, dilemas." },
+            { nombre: "El Carro", imagen: "Ⅶ", significadoBase: "Voluntad, determinación, victoria." },
+            { nombre: "La Justicia", imagen: "Ⅷ", significadoBase: "Equilibrio, karma, verdad." },
+            { nombre: "El Ermitaño", imagen: "Ⅸ", significadoBase: "Introspección, soledad, guía interior." },
+            { nombre: "La Rueda de la Fortuna", imagen: "Ⅹ", significadoBase: "Cambio, destino, ciclos." },
+            { nombre: "La Fuerza", imagen: "Ⅺ", significadoBase: "Coraje, paciencia, dominio interior." },
+            { nombre: "El Colgado", imagen: "Ⅻ", significadoBase: "Sacrificio, nueva perspectiva, espera." },
+            { nombre: "La Muerte", imagen: "XIII", significadoBase: "Transformación, final, renacimiento." },
+            { nombre: "La Templanza", imagen: "XIV", significadoBase: "Paciencia, equilibrio, armonía." },
+            { nombre: "El Diablo", imagen: "XV", significadoBase: "Ataduras, materialismo, sombras." },
+            { nombre: "La Torre", imagen: "XVI", significadoBase: "Caída repentina, revelación, quiebre." },
+            { nombre: "La Estrella", imagen: "XVII", significadoBase: "Esperanza, inspiración, conexión divina." },
+            { nombre: "La Luna", imagen: "XVIII", significadoBase: "Ilusión, miedo, intuición." },
+            { nombre: "El Sol", imagen: "XIX", significadoBase: "Alegría, éxito, vitalidad." },
+            { nombre: "El Juicio", imagen: "XX", significadoBase: "Renovación, llamada interior, despertar." },
+            { nombre: "El Mundo", imagen: "XXI", significadoBase: "Cumplimiento, totalidad, viaje." },
+            { nombre: "El Loco", imagen: "0", significadoBase: "Inocencia, nuevos comienzos, aventura." }
+        ];
+
+        const posiciones = ["Pasado", "Presente", "Futuro / Obstáculo"];
+
+        const estilos = {
+            astra: { nombre: "Astra", tono: "místico", prefijo: "Los arcanos revelan", sufijo: "El universo te habla.", consejos: ["Confía en el proceso.", "La paciencia es la llave.", "Escucha tu intuición."] },
+            helena: { nombre: "Helena", tono: "empático", prefijo: "Siento que", sufijo: "Tu corazón ya sabe la respuesta.", consejos: ["Abraza tus emociones.", "El amor propio es la base.", "Permítete sentir."] },
+            marco: { nombre: "Marco", tono: "directo", prefijo: "Está claro que", sufijo: "Toma las riendas, no esperes.", consejos: ["Deja de postergar.", "Asume la responsabilidad.", "Lo que no suma, resta."] }
+        };
+
+        // ---------- ELEMENTOS DOM ----------
+        const userName = document.getElementById('userName');
+        const themeBtns = document.querySelectorAll('.theme-btn');
+        const readerBtns = document.querySelectorAll('.reader-btn');
+        const drawBtn = document.getElementById('drawBtn');
+        const resultPanel = document.getElementById('resultPanel');
+        const cardsContainer = document.getElementById('cardsContainer');
+        const adviceContainer = document.getElementById('adviceContainer');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const themeTitle = document.getElementById('themeTitle');
+
+        // Verificar que todos los elementos existen
+        if (!userName || !drawBtn || !resultPanel || !cardsContainer || !adviceContainer || !voiceBtn || !themeTitle) {
+            console.error("Faltan elementos HTML. Revisa los IDs.");
+            document.body.innerHTML = '<div style="color:white; background:#330; padding:2rem;">Error: Elementos HTML no encontrados. Revisa la consola.</div>';
+            return;
+        }
+
+        // ---------- ESTADO ----------
+        let tiradasGuardadas = {};
+        let currentTheme = 'amor';
+        let currentReader = 'astra';
+        let currentInterpretation = '';
+
+        // ---------- FUNCIONES BÁSICAS ----------
+        function getNombre() { return userName.value.trim() || 'Consultante'; }
+
+        function guardarTiradas() {
+            try { localStorage.setItem('astra_tiradas', JSON.stringify(tiradasGuardadas)); } catch(e) {}
+        }
+
+        function cargarTiradas() {
+            try { const g = localStorage.getItem('astra_tiradas'); if(g) tiradasGuardadas = JSON.parse(g); } catch(e) {}
+        }
+        cargarTiradas();
+
+        function renderizarCartas(cartasSel, interps) {
+            let html = '';
+            cartasSel.forEach((carta, i) => {
+                html += `
+                    <div class="card-item">
+                        <div class="card-icon">${carta.imagen}<span>${carta.nombre}</span></div>
+                        <div class="card-content">
+                            <span class="position">${posiciones[i]}</span>
+                            <h3>${carta.nombre}</h3>
+                            <p class="meaning">${interps[i]}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            cardsContainer.innerHTML = html;
+        }
+
+        function mostrarTiradaActual() {
+            const nombre = getNombre();
+            if (!tiradasGuardadas[nombre]) tiradasGuardadas[nombre] = {};
+            const t = tiradasGuardadas[nombre][currentTheme];
+            if (t) {
+                renderizarCartas(t.cartas, t.interpretaciones);
+                adviceContainer.innerHTML = `<p>${t.consejo}</p>`;
+                currentInterpretation = t.textoCompleto;
+                resultPanel.style.display = 'block';
+            } else {
+                resultPanel.style.display = 'none';
+            }
+        }
+
+        function crearTirada() {
+            const nombre = getNombre();
+            const estilo = estilos[currentReader];
+            // Seleccionar 3 cartas sin repetir
+            const copia = [...cartas];
+            const selec = [];
+            for (let i=0; i<3; i++) {
+                if(copia.length===0) break;
+                const idx = Math.floor(Math.random()*copia.length);
+                selec.push(copia[idx]);
+                copia.splice(idx,1);
+            }
+            const interps = selec.map((c,i) => `${estilo.prefijo} en ${posiciones[i].toLowerCase()}, ${c.nombre}: ${c.significadoBase}. ${estilo.sufijo}`);
+            const consejo = estilo.consejos[Math.floor(Math.random()*estilo.consejos.length)];
+            let textoCompleto = `Tarotista ${estilo.nombre}. Consulta para ${nombre} sobre ${currentTheme}.\n\n`;
+            selec.forEach((c,i) => { textoCompleto += `${posiciones[i]}: ${c.nombre}. ${interps[i]}\n\n`; });
+            textoCompleto += `Consejo: ${consejo}`;
+            
+            if (!tiradasGuardadas[nombre]) tiradasGuardadas[nombre] = {};
+            tiradasGuardadas[nombre][currentTheme] = { cartas: selec, interpretaciones: interps, consejo, textoCompleto };
+            guardarTiradas();
+            renderizarCartas(selec, interps);
+            adviceContainer.innerHTML = `<p>${consejo}</p>`;
+            currentInterpretation = textoCompleto;
+            resultPanel.style.display = 'block';
+        }
+
+        // ---------- EVENTOS ----------
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                themeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTheme = btn.dataset.theme;
+                themeTitle.innerText = `✧ Tres arcanos · ${currentTheme.charAt(0).toUpperCase()+currentTheme.slice(1)} ✧`;
+                mostrarTiradaActual();
+            });
+        });
+
+        readerBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                readerBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentReader = btn.dataset.reader;
+                mostrarTiradaActual();
+            });
+        });
+
+        drawBtn.addEventListener('click', () => {
+            const nombre = getNombre();
+            if (!tiradasGuardadas[nombre]) tiradasGuardadas[nombre] = {};
+            if (tiradasGuardadas[nombre][currentTheme]) {
+                if (confirm(`¿Generar nueva tirada para ${currentTheme}?`)) crearTirada();
+                else mostrarTiradaActual();
+            } else {
+                crearTirada();
+            }
+        });
+
+        voiceBtn.addEventListener('click', () => {
+            if (!currentInterpretation) { alert("Primero haz una tirada."); return; }
+            if (!window.speechSynthesis) { alert("Voz no soportada."); return; }
+            window.speechSynthesis.cancel();
+            const utt = new SpeechSynthesisUtterance(currentInterpretation);
+            utt.lang = 'es-ES';
+            utt.rate = 0.9;
+            window.speechSynthesis.speak(utt);
+        });
+
+        // Iniciar mostrando tirada si existe
+        mostrarTiradaActual();
+        console.log("App cargada correctamente.");
+    } catch (error) {
+        console.error("ERROR GLOBAL:", error);
+        document.body.innerHTML = `<div style="color:white; background:#330; padding:2rem;">Error: ${error.message}. Mira la consola (F12).</div>`;
+    }
+})();
+</script>
